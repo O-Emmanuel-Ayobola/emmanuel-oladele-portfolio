@@ -3,21 +3,22 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   Check,
+  Compass,
   Copy,
   FileText,
-  Moon,
+  ScrollText,
   Search,
-  Sun,
   X,
 } from 'lucide-react';
 import { PROFILE, PROJECTS, type Project } from '../data/portfolio';
-import type { Theme } from '../hooks/useTheme';
+import { ZONE_LIST, type ZoneId } from './spatialConfig';
 
 interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
-  theme: Theme;
-  onToggleTheme: () => void;
+  viewMode: 'spatial' | 'scroll';
+  onToggleViewMode: () => void;
+  onNavigateZone: (zone: ZoneId) => void;
   onSelectProject: (project: Project) => void;
 }
 
@@ -33,8 +34,9 @@ interface CommandAction {
 export function CommandPalette({
   open,
   onClose,
-  theme,
-  onToggleTheme,
+  viewMode,
+  onToggleViewMode,
+  onNavigateZone,
   onSelectProject,
 }: CommandPaletteProps) {
   const prefersReduced = useReducedMotion();
@@ -56,47 +58,39 @@ export function CommandPalette({
           onClose();
         },
       })),
-      {
-        id: 'nav-work',
-        group: 'Navigate',
-        label: 'Jump to Selected Work',
-        hint: '#work',
-        keywords: 'projects portfolio work case studies',
+      ...ZONE_LIST.map((zone) => ({
+        id: `zone-${zone.id}`,
+        group: 'Desk Zones',
+        label: `Pan to ${zone.num}. ${zone.label}`,
+        hint: zone.hudTitle.split('//')[1]?.trim() || zone.label,
+        keywords: `${zone.label} ${zone.hudTitle} navigate pan jump`,
         run: () => {
+          onNavigateZone(zone.id);
           onClose();
-          document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
         },
-      },
+      })),
       {
-        id: 'nav-about',
-        group: 'Navigate',
-        label: 'Jump to About, Stack & Experience',
-        hint: '#about',
-        keywords: 'about bio skills experience resume education',
+        id: 'action-viewmode',
+        group: 'View',
+        label:
+          viewMode === 'spatial'
+            ? 'Switch to Classic Vertical Scroll Mode'
+            : 'Switch to 4-Plane Spatial Walnut Desk',
+        hint: 'Layout',
+        keywords: 'spatial desk scroll layout mode view',
         run: () => {
+          onToggleViewMode();
           onClose();
-          document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
-        },
-      },
-      {
-        id: 'nav-contact',
-        group: 'Navigate',
-        label: 'Jump to Contact',
-        hint: '#contact',
-        keywords: 'contact email hire message',
-        run: () => {
-          onClose();
-          document
-            .getElementById('contact')
-            ?.scrollIntoView({ behavior: 'smooth' });
         },
       },
       {
         id: 'action-copy-email',
         group: 'Actions',
-        label: copiedEmail ? 'Email copied to clipboard' : `Copy ${PROFILE.email}`,
+        label: copiedEmail
+          ? 'Email copied to clipboard'
+          : `Copy ${PROFILE.email}`,
         hint: 'Clipboard',
-        keywords: 'copy email address mail',
+        keywords: 'copy email address mail contact',
         run: async () => {
           try {
             await navigator.clipboard.writeText(PROFILE.email);
@@ -111,20 +105,6 @@ export function CommandPalette({
         },
       },
       {
-        id: 'action-theme',
-        group: 'Actions',
-        label:
-          theme === 'light'
-            ? 'Switch to Dark Mode (Telemetry Slate)'
-            : 'Switch to Light Mode (Editorial Paper)',
-        hint: 'Theme',
-        keywords: 'theme dark light mode appearance',
-        run: () => {
-          onToggleTheme();
-          onClose();
-        },
-      },
-      {
         id: 'action-linkedin',
         group: 'External',
         label: 'Open LinkedIn Profile',
@@ -135,8 +115,26 @@ export function CommandPalette({
           onClose();
         },
       },
+      {
+        id: 'action-github',
+        group: 'External',
+        label: 'Open GitHub Profile (@O-Emmanuel-Ayobola)',
+        hint: 'External ↗',
+        keywords: 'github code repo profile',
+        run: () => {
+          window.open(PROFILE.github, '_blank', 'noopener,noreferrer');
+          onClose();
+        },
+      },
     ],
-    [copiedEmail, onClose, onSelectProject, onToggleTheme, theme]
+    [
+      copiedEmail,
+      onClose,
+      onNavigateZone,
+      onSelectProject,
+      onToggleViewMode,
+      viewMode,
+    ]
   );
 
   const filtered = useMemo(() => {
@@ -199,60 +197,45 @@ export function CommandPalette({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 z-[95] flex items-start justify-center pt-[14vh] px-4"
+          className="fixed inset-0 z-[110] flex items-start justify-center pt-[14vh] px-4"
           style={{
-            backgroundColor: 'rgba(9, 17, 30, 0.52)',
-            backdropFilter: 'blur(6px)',
+            backgroundColor: 'rgba(10, 6, 4, 0.68)',
+            backdropFilter: 'blur(8px)',
           }}
         >
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, scale: 0.97, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: -6 }}
+            exit={
+              prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: -6 }
+            }
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-[2px] border overflow-hidden shadow-2xl"
-            style={{
-              backgroundColor: 'var(--color-bg)',
-              borderColor: 'var(--color-rule-strong)',
-            }}
+            className="w-full max-w-xl rounded-[4px] border border-amber-200/20 overflow-hidden shadow-2xl bg-[#faf7f0] text-stone-900"
           >
-            {/* Search Input */}
-            <div
-              className="flex items-center gap-3 px-4 py-3.5 border-b"
-              style={{ borderColor: 'var(--color-rule)' }}
-            >
-              <Search
-                className="w-4 h-4 shrink-0"
-                style={{ color: 'var(--color-muted)' }}
-              />
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-stone-200">
+              <Search className="w-4 h-4 shrink-0 text-stone-500" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to project, section, or action..."
-                className="w-full bg-transparent border-0 focus:outline-none text-[0.98rem]"
-                style={{ color: 'var(--color-text)' }}
+                placeholder="Jump to desk zone, case study, or action..."
+                className="w-full bg-transparent border-0 focus:outline-none text-[0.95rem] text-stone-900"
               />
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close command menu"
-                className="p-1 cursor-pointer bg-transparent border-0"
-                style={{ color: 'var(--color-muted)' }}
+                className="p-1 cursor-pointer bg-transparent border-0 text-stone-500"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Results */}
             <ul className="max-h-[340px] overflow-y-auto list-none m-0 p-2 space-y-0.5">
               {filtered.length === 0 ? (
-                <li
-                  className="px-3 py-8 text-center font-mono-label"
-                  style={{ color: 'var(--color-muted)' }}
-                >
+                <li className="px-3 py-8 text-center font-mono-label text-stone-500">
                   No matching commands.
                 </li>
               ) : (
@@ -267,26 +250,21 @@ export function CommandPalette({
                         className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-[2px] text-left cursor-pointer border-0 transition-colors"
                         style={{
                           backgroundColor: isActive
-                            ? 'var(--color-blue-soft)'
+                            ? 'rgba(29, 78, 216, 0.1)'
                             : 'transparent',
-                          color: isActive
-                            ? 'var(--color-blue)'
-                            : 'var(--color-text)',
+                          color: isActive ? '#1d4ed8' : '#151c26',
                         }}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          {item.id === 'action-theme' ? (
-                            theme === 'light' ? (
-                              <Moon className="w-3.5 h-3.5 shrink-0" />
+                          {item.id === 'action-viewmode' ? (
+                            viewMode === 'spatial' ? (
+                              <ScrollText className="w-3.5 h-3.5 shrink-0" />
                             ) : (
-                              <Sun className="w-3.5 h-3.5 shrink-0" />
+                              <Compass className="w-3.5 h-3.5 shrink-0" />
                             )
                           ) : item.id === 'action-copy-email' ? (
                             copiedEmail ? (
-                              <Check
-                                className="w-3.5 h-3.5 shrink-0"
-                                style={{ color: 'var(--color-green)' }}
-                              />
+                              <Check className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
                             ) : (
                               <Copy className="w-3.5 h-3.5 shrink-0" />
                             )
@@ -295,16 +273,13 @@ export function CommandPalette({
                           ) : (
                             <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                           )}
-                          <span className="text-[0.92rem] truncate">
+                          <span className="text-[0.9rem] truncate">
                             {item.label}
                           </span>
                         </div>
 
                         {item.hint && (
-                          <span
-                            className="font-mono-label text-[0.66rem] shrink-0"
-                            style={{ color: 'var(--color-muted)' }}
-                          >
+                          <span className="font-mono text-[10px] text-stone-500 shrink-0">
                             {item.hint}
                           </span>
                         )}
@@ -315,15 +290,7 @@ export function CommandPalette({
               )}
             </ul>
 
-            {/* Footer Hints */}
-            <div
-              className="px-4 py-2.5 border-t flex items-center justify-between font-mono-label text-[0.66rem]"
-              style={{
-                borderColor: 'var(--color-rule)',
-                backgroundColor: 'var(--color-bg-soft)',
-                color: 'var(--color-subtle)',
-              }}
-            >
+            <div className="px-4 py-2.5 border-t border-stone-200 bg-[#f2ece0] flex items-center justify-between font-mono text-[10px] text-stone-500">
               <span>↑↓ Navigate · ↵ Select</span>
               <span>ESC Close</span>
             </div>

@@ -11,8 +11,9 @@ import {
   type Project,
   type SkillCategoryId,
 } from './data/portfolio';
-import { useTheme } from './hooks/useTheme';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
+import { DeskPreloader } from './components/DeskPreloader';
+import { SpatialDesk } from './components/SpatialDesk';
 import { Header } from './components/Header';
 import { DeskTabs } from './components/DeskTabs';
 import { ParallaxDeskBackdrop } from './components/ParallaxDeskBackdrop';
@@ -24,26 +25,55 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { CommandPalette } from './components/CommandPalette';
+import type { ZoneId } from './components/spatialConfig';
 
 const SECTION_IDS = ['top', 'work', 'about', 'contact'] as const;
 
 export default function App() {
-  const { theme, toggleTheme } = useTheme();
   const prefersReduced = useReducedMotion();
+  const [introDone, setIntroDone] = useState(false);
+
+  // Desktop (>=960px) defaults to 4-Plane Spatial Walnut Desk; Mobile/Tablet auto-uses Classic Walnut Scroll
+  const [viewMode, setViewMode] = useState<'spatial' | 'scroll'>(() => {
+    if (typeof window === 'undefined') return 'spatial';
+    const param = new URLSearchParams(window.location.search).get('mode');
+    if (param === 'scroll') return 'scroll';
+    if (param === 'spatial') return 'spatial';
+    return window.innerWidth >= 960 ? 'spatial' : 'scroll';
+  });
+
+  const [isDesktopWidth, setIsDesktopWidth] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 960 : true
+  );
   const [activeSection, setActiveSection] = useState<string>('top');
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [activeSkillCategory, setActiveSkillCategory] =
     useState<SkillCategoryId | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [requestedZone, setRequestedZone] = useState<ZoneId | null>(null);
 
-  // Desk state: scattered (organic tilted notes) vs tidy (aligned + resets dragged positions)
   const [deskTidy, setDeskTidy] = useState(false);
   const [resetKey, setResetKey] = useState(0);
 
-  // Global Lenis inertial smooth scroll (auto-pauses when modal/palette is open)
-  useSmoothScroll(Boolean(activeProject) || commandOpen);
+  const effectiveMode: 'spatial' | 'scroll' = isDesktopWidth
+    ? viewMode
+    : 'scroll';
 
-  // Layer 1 Parallax: Peeking second cotton-paper sheet subtly shifts & rotates on scroll
+  // Lenis inertial smooth scroll active only in Classic Scroll mode
+  useSmoothScroll(
+    effectiveMode === 'spatial' || Boolean(activeProject) || commandOpen
+  );
+
+  // Responsive check so narrow viewports always stay cleanly scrollable
+  useEffect(() => {
+    const onResize = () => {
+      setIsDesktopWidth(window.innerWidth >= 960);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Classic Scroll underlay subtle parallax
   const { scrollYProgress } = useScroll();
   const smoothScroll = useSpring(scrollYProgress, {
     stiffness: 95,
@@ -87,28 +117,51 @@ export default function App() {
     }
   }, []);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const marker = window.scrollY + window.innerHeight * 0.36;
-      let current = 'top';
-      for (const id of SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (el && el.offsetTop <= marker) {
-          current = id;
-        }
+  const handleNavigateZone = useCallback(
+    (zone: ZoneId) => {
+      if (effectiveMode === 'spatial') {
+        setRequestedZone(zone);
+        return;
       }
-      setActiveSection(current);
-    };
+      const sectionMap: Record<ZoneId, string> = {
+        home: 'top',
+        about: 'about',
+        work: 'work',
+        journey: 'about',
+        lab: 'work',
+        contact: 'contact',
+      };
+      const el = document.getElementById(sectionMap[zone]);
+      el?.scrollIntoView({ behavior: 'smooth' });
+    },
+    [effectiveMode]
+  );
 
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, []);
+  // Scroll-spy for Classic Scroll mode
+  useEffect(() => {
+    if (effectiveMode !== 'spatial') {
+      const onScroll = () => {
+        const marker = window.scrollY + window.innerHeight * 0.36;
+        let current = 'top';
+        for (const id of SECTION_IDS) {
+          const el = document.getElementById(id);
+          if (el && el.offsetTop <= marker) {
+            current = id;
+          }
+        }
+        setActiveSection(current);
+      };
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      return () => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onScroll);
+      };
+    }
+  }, [effectiveMode]);
 
+  // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -122,74 +175,90 @@ export default function App() {
 
   return (
     <>
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:font-mono-label"
-        style={{
-          backgroundColor: 'var(--color-text)',
-          color: 'var(--color-bg)',
-        }}
-      >
-        Skip to main content
-      </a>
+      {/* Cinematic Overhead Lamp & Wax-Seal Preloader Sequence */}
+      <DeskPreloader onComplete={() => setIntroDone(true)} />
 
-      {/* Layer 0: Deep Parallax Drafting Desk Grid, Millimeter Ruler & Lamp Glow */}
-      <ParallaxDeskBackdrop />
+      {effectiveMode === 'spatial' ? (
+        <SpatialDesk
+          introDone={introDone}
+          deskTidy={deskTidy}
+          resetKey={resetKey}
+          onToggleDeskTidy={handleToggleDeskTidy}
+          onSelectProject={handleOpenProject}
+          onSwitchToScroll={() => setViewMode('scroll')}
+          onOpenCommand={() => setCommandOpen(true)}
+          requestedZone={requestedZone}
+          onClearRequestedZone={() => setRequestedZone(null)}
+        />
+      ) : (
+        <div className="walnut-surface min-h-screen relative tactile-grain">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:font-mono-label bg-stone-900 text-amber-50"
+          >
+            Skip to main content
+          </a>
 
-      {/* Floating Desk Toolbar Above the Cotton Paper Sheet */}
-      <Header
-        activeSection={activeSection}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        deskTidy={deskTidy}
-        onToggleDeskTidy={handleToggleDeskTidy}
-        onOpenCommand={() => setCommandOpen(true)}
-      />
+          <ParallaxDeskBackdrop />
 
-      {/* Physical Right-Edge Manila Folder Index Tabs (xl+) */}
-      <DeskTabs activeSection={activeSection} />
-
-      {/* Warm Drafting Desk Stage Holding the Multi-Layered Cotton Paper Sheet */}
-      <div className="desk-stage relative z-10">
-        <div className="relative">
-          {/* Layer 1: Slightly Angled Second Sheet Peeking Underneath with Scroll Counter-Drift */}
-          <motion.div
-            style={
-              prefersReduced
-                ? undefined
-                : { y: underlayY, rotate: underlayRotate, willChange: 'transform' }
+          <Header
+            activeSection={activeSection}
+            deskTidy={deskTidy}
+            onToggleDeskTidy={handleToggleDeskTidy}
+            onSwitchToSpatial={
+              isDesktopWidth ? () => setViewMode('spatial') : undefined
             }
-            className="paper-sheet-underlay hidden sm:block"
-            aria-hidden="true"
+            onOpenCommand={() => setCommandOpen(true)}
           />
 
-          {/* Main Elevated Cotton-Paper Dossier */}
-          <div className="paper-sheet relative z-10">
-            {/* Faint Notebook Left Margin Line on Desktop */}
-            <div className="paper-margin-rule hidden lg:block" aria-hidden="true" />
+          <DeskTabs activeSection={activeSection} />
 
-            <main id="main-content" tabIndex={-1}>
-              <Hero theme={theme} deskTidy={deskTidy} resetKey={resetKey} />
-              <ImpactStrip />
-              <SelectedWork
-                activeSkillCategory={activeSkillCategory}
-                onClearSkillFilter={() => setActiveSkillCategory(null)}
-                onSelectProject={handleOpenProject}
-                deskTidy={deskTidy}
+          <div className="relative z-10 max-w-[1220px] mx-auto px-2.5 sm:px-7 xl:px-14 pt-4 pb-16">
+            <div className="relative">
+              <motion.div
+                style={
+                  prefersReduced
+                    ? undefined
+                    : {
+                        y: underlayY,
+                        rotate: underlayRotate,
+                        willChange: 'transform',
+                      }
+                }
+                className="paper-sheet-underlay hidden sm:block"
+                aria-hidden="true"
               />
-              <AboutSection
-                activeSkillCategory={activeSkillCategory}
-                onSelectSkillCategory={setActiveSkillCategory}
-                deskTidy={deskTidy}
-                resetKey={resetKey}
-              />
-              <ContactSection deskTidy={deskTidy} resetKey={resetKey} />
-            </main>
 
-            <Footer onOpenCommand={() => setCommandOpen(true)} />
+              <div className="paper-sheet relative z-10">
+                <div
+                  className="paper-margin-rule hidden lg:block"
+                  aria-hidden="true"
+                />
+
+                <main id="main-content" tabIndex={-1}>
+                  <Hero theme="light" deskTidy={deskTidy} resetKey={resetKey} />
+                  <ImpactStrip />
+                  <SelectedWork
+                    activeSkillCategory={activeSkillCategory}
+                    onClearSkillFilter={() => setActiveSkillCategory(null)}
+                    onSelectProject={handleOpenProject}
+                    deskTidy={deskTidy}
+                  />
+                  <AboutSection
+                    activeSkillCategory={activeSkillCategory}
+                    onSelectSkillCategory={setActiveSkillCategory}
+                    deskTidy={deskTidy}
+                    resetKey={resetKey}
+                  />
+                  <ContactSection deskTidy={deskTidy} resetKey={resetKey} />
+                </main>
+
+                <Footer onOpenCommand={() => setCommandOpen(true)} />
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <CaseStudyModal
         project={activeProject}
@@ -200,8 +269,11 @@ export default function App() {
       <CommandPalette
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
-        theme={theme}
-        onToggleTheme={toggleTheme}
+        viewMode={effectiveMode}
+        onToggleViewMode={() =>
+          setViewMode((m) => (m === 'spatial' ? 'scroll' : 'spatial'))
+        }
+        onNavigateZone={handleNavigateZone}
         onSelectProject={handleOpenProject}
       />
     </>

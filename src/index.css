@@ -1,72 +1,81 @@
 @import "tailwindcss";
 
 /* =============================================================================
-   THE ANALYST'S DESK — WARM DRAFTING TABLE + COTTON PAPER + STICKY NOTES
-   Light: Warm stone/linen drafting table + heavy cotton paper + pastel Post-its
-   Dark:  Slate architect's cutting mat with warm desk-lamp glow + rich paper
+   THE WOODEN CANVAS — 4-PLANE PARALLAX DARK WALNUT SPATIAL DESK
+   Rich dark walnut studio desk + warm archival cotton paper dossiers +
+   translucent masking tape, metallic paperclips, crimson wax seal & Post-its.
    ============================================================================= */
 :root,
-[data-theme="light"] {
-  /* Desk Scenery Surface */
-  --desk-bg: #e5dfd3;
-  --desk-grid: rgba(94, 84, 68, 0.09);
-  --desk-grid-major: rgba(94, 84, 68, 0.16);
+[data-theme="light"],
+[data-theme="dark"] {
+  /* Deep Studio Walnut Table Palette */
+  --walnut-950: #0d0805;
+  --walnut-900: #160e09;
+  --walnut-850: #20140d;
+  --walnut-800: #2c1c12;
+  --walnut-700: #3d281a;
+  --walnut-gold: #c9a063;
+
+  --desk-bg: #120b07;
+  --desk-grid: rgba(255, 232, 200, 0.032);
+  --desk-grid-major: rgba(255, 232, 200, 0.072);
   --desk-lamp-glow: radial-gradient(
-    ellipse 70% 45% at 50% 0%,
-    rgba(255, 250, 235, 0.72) 0%,
-    rgba(255, 250, 235, 0) 70%
+    ellipse 68% 52% at 50% 42%,
+    rgba(255, 224, 178, 0.13) 0%,
+    rgba(196, 134, 72, 0.05) 38%,
+    rgba(10, 6, 4, 0.78) 100%
   );
 
-  /* Cotton Paper Sheet */
-  --color-bg: #fbf9f4;
-  --color-bg-soft: #f3efe6;
-  --color-bg-elevated: #ffffff;
-  --color-paper-back: #efeae0;
-  --color-header-bg: rgba(229, 223, 211, 0.86);
-  --color-paper-border: #dcd5c7;
+  /* Warm Archival Cotton Paper (High-Contrast Print Surface on Walnut) */
+  --color-bg: #faf7f0;
+  --color-bg-soft: #f2ece0;
+  --color-bg-elevated: #fffdf9;
+  --color-paper-back: #e9e1d2;
+  --color-header-bg: rgba(16, 10, 7, 0.84);
+  --color-paper-border: #d8cebd;
 
   /* Ink & Semantic Signals */
-  --color-text: #14202e;
-  --color-muted: #4b5866;
-  --color-subtle: #74808c;
-  --color-rule: #ded7c9;
-  --color-rule-strong: #c5bcab;
+  --color-text: #151c26;
+  --color-muted: #4b5563;
+  --color-subtle: #78716c;
+  --color-rule: #ded6c7;
+  --color-rule-strong: #c6bba7;
   --color-blue: #1d4ed8;
   --color-blue-soft: rgba(29, 78, 216, 0.08);
   --color-green: #15803d;
   --color-green-soft: rgba(21, 128, 61, 0.11);
-  --color-highlight-yellow: rgba(250, 224, 108, 0.52);
-  --color-highlight-green: rgba(134, 239, 172, 0.42);
-  --color-margin-line: rgba(212, 92, 92, 0.16);
+  --color-highlight-yellow: rgba(250, 224, 108, 0.56);
+  --color-highlight-green: rgba(134, 239, 172, 0.48);
+  --color-margin-line: rgba(198, 86, 86, 0.16);
 
-  /* Physical Elevation & Tape */
-  --color-shadow: rgba(42, 34, 22, 0.16);
-  --paper-shadow: 0 2px 4px rgba(42, 34, 22, 0.06),
-    0 18px 42px -12px rgba(42, 34, 22, 0.18),
-    0 32px 64px -24px rgba(42, 34, 22, 0.14);
-  --note-shadow: 0 4px 10px -2px rgba(42, 34, 22, 0.14),
-    0 14px 24px -8px rgba(42, 34, 22, 0.16);
-  --tape-bg: rgba(247, 241, 223, 0.72);
-  --tape-border: rgba(186, 173, 144, 0.35);
+  /* Physical Studio Shadows */
+  --color-shadow: rgba(6, 3, 1, 0.55);
+  --paper-shadow: 0 2px 4px rgba(0, 0, 0, 0.25),
+    0 24px 54px -10px rgba(0, 0, 0, 0.68),
+    0 42px 84px -22px rgba(0, 0, 0, 0.58);
+  --note-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.42),
+    0 18px 34px -8px rgba(0, 0, 0, 0.38);
+  --tape-bg: rgba(232, 219, 191, 0.82);
+  --tape-border: rgba(168, 149, 114, 0.45);
 
   /* Sticky Note Swatches */
-  --sticky-yellow-bg: #fef29c;
-  --sticky-yellow-edge: #e9d76d;
-  --sticky-sage-bg: #d9f2de;
-  --sticky-sage-edge: #add8b7;
-  --sticky-sky-bg: #dcebff;
-  --sticky-sky-edge: #b4d0f5;
-  --sticky-coral-bg: #fee2d5;
-  --sticky-coral-edge: #f2beaa;
-  --sticky-ink: #1e242b;
+  --sticky-yellow-bg: #fef09a;
+  --sticky-yellow-edge: #e2cc58;
+  --sticky-sage-bg: #d4f0da;
+  --sticky-sage-edge: #9fcfa9;
+  --sticky-sky-bg: #d7e8ff;
+  --sticky-sky-edge: #a6c4ee;
+  --sticky-coral-bg: #fedfd1;
+  --sticky-coral-edge: #eab59f;
+  --sticky-ink: #171d24;
   --sticky-muted: #4b5563;
 
-  /* Manila Folder Tabs */
-  --tab-bg: #ede6d6;
-  --tab-active-bg: #fbf9f4;
+  --tab-bg: #241710;
+  --tab-active-bg: #faf7f0;
 
-  /* Fonts */
+  /* Typography */
   --font-display: "Fraunces", Georgia, serif;
+  --font-monument: "Cinzel", Georgia, serif;
   --font-primary: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   --font-hand: "Caveat", cursive;
@@ -74,104 +83,73 @@
   --ease-signal: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-[data-theme="dark"] {
-  /* Late-Night Architect's Cutting Mat + Warm Desk Lamp Pool */
-  --desk-bg: #10161d;
-  --desk-grid: rgba(125, 162, 255, 0.055);
-  --desk-grid-major: rgba(125, 162, 255, 0.11);
-  --desk-lamp-glow: radial-gradient(
-    ellipse 68% 42% at 50% 0%,
-    rgba(255, 214, 140, 0.11) 0%,
-    rgba(74, 222, 128, 0.04) 40%,
-    rgba(16, 22, 29, 0) 75%
-  );
-
-  /* Heavy Charcoal Drafting Paper */
-  --color-bg: #161f2b;
-  --color-bg-soft: #1c2736;
-  --color-bg-elevated: #212e40;
-  --color-paper-back: #131b25;
-  --color-header-bg: rgba(16, 22, 29, 0.86);
-  --color-paper-border: #283649;
-
-  /* Ink & Semantic Signals */
-  --color-text: #eef3f8;
-  --color-muted: #9eb0c4;
-  --color-subtle: #73889e;
-  --color-rule: #273548;
-  --color-rule-strong: #374a64;
-  --color-blue: #84a8ff;
-  --color-blue-soft: rgba(132, 168, 255, 0.13);
-  --color-green: #4ade80;
-  --color-green-soft: rgba(74, 222, 128, 0.13);
-  --color-highlight-yellow: rgba(250, 204, 21, 0.22);
-  --color-highlight-green: rgba(74, 222, 128, 0.2);
-  --color-margin-line: rgba(248, 113, 113, 0.16);
-
-  /* Physical Elevation & Tape */
-  --color-shadow: rgba(0, 0, 0, 0.55);
-  --paper-shadow: 0 4px 10px rgba(0, 0, 0, 0.35),
-    0 24px 56px -12px rgba(0, 0, 0, 0.65);
-  --note-shadow: 0 8px 18px -4px rgba(0, 0, 0, 0.48),
-    0 16px 32px -8px rgba(0, 0, 0, 0.42);
-  --tape-bg: rgba(226, 232, 240, 0.18);
-  --tape-border: rgba(226, 232, 240, 0.16);
-
-  /* Dark-Desk Warm Lit Sticky Notes */
-  --sticky-yellow-bg: #f6e27f;
-  --sticky-yellow-edge: #d8c057;
-  --sticky-sage-bg: #bfe9c9;
-  --sticky-sage-edge: #94ca9f;
-  --sticky-sky-bg: #c9dfff;
-  --sticky-sky-edge: #9bbde9;
-  --sticky-coral-bg: #f9d0bf;
-  --sticky-coral-edge: #dda994;
-  --sticky-ink: #161d26;
-  --sticky-muted: #394655;
-
-  /* Manila Folder Tabs */
-  --tab-bg: #1e2938;
-  --tab-active-bg: #161f2b;
-}
-
 /* =============================================================================
-   BASE & DRAFTING DESK BACKDROP
+   BASE & PROCEDURAL DARK WALNUT SURFACE
    ============================================================================= */
 html {
-  background-color: var(--desk-bg);
+  background-color: var(--walnut-950);
   color: var(--color-text);
   overflow-x: clip;
-  transition: background-color 260ms var(--ease-signal), color 260ms var(--ease-signal);
 }
 
 body {
   margin: 0;
-  background-color: var(--desk-bg);
+  background-color: var(--walnut-950);
   color: var(--color-text);
   font-family: var(--font-primary);
-  font-size: 1.035rem;
-  line-height: 1.65;
+  font-size: 1.02rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   overflow-x: clip;
-  position: relative;
 }
 
-@media (min-width: 768px) {
-  body {
-    font-size: 1.08rem;
-  }
+/* Layered Organic Dark Walnut Wood Grain Surface */
+.walnut-surface {
+  background-color: #160e09;
+  background-image:
+    /* Subtle organic wood plank knots & warmth */
+    radial-gradient(ellipse 900px 520px at 32% 28%, rgba(92, 57, 34, 0.24) 0%, transparent 70%),
+    radial-gradient(ellipse 840px 460px at 74% 68%, rgba(78, 48, 28, 0.22) 0%, transparent 72%),
+    /* Soft horizontal wood grain fibers */
+    repeating-linear-gradient(
+      178deg,
+      rgba(28, 17, 10, 0.92) 0px,
+      rgba(44, 27, 16, 0.78) 6px,
+      rgba(22, 13, 8, 0.94) 15px,
+      rgba(52, 33, 20, 0.68) 26px,
+      rgba(19, 11, 7, 0.95) 39px,
+      rgba(38, 24, 14, 0.82) 54px
+    ),
+    /* Subtle wide plank seams */
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 238px,
+      rgba(5, 3, 1, 0.55) 239px,
+      rgba(86, 56, 34, 0.14) 240px
+    );
 }
 
-/* Subtle Tactile Grain Overlay across Desk & Paper */
-body::before {
+/* Subtle Carved Architect Grid on Walnut */
+.walnut-carved-grid {
+  background-image:
+    linear-gradient(to right, var(--desk-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--desk-grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--desk-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--desk-grid) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+}
+
+/* Fine SVG Tactile Fiber Grain Overlay */
+.tactile-grain::before {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 90;
-  opacity: 0.036;
+  z-index: 88;
+  opacity: 0.032;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -181,71 +159,43 @@ body::before {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-blue);
+  outline: 2px solid #60a5fa;
   outline-offset: 3px;
   border-radius: 2px;
 }
 
 /* =============================================================================
-   PAPER SHEET ON DESK ARCHITECTURE
+   TACTILE PAPER DOSSIER, TAPE, PAPERCLIP & WAX SEAL PRIMITIVES
    ============================================================================= */
-.desk-stage {
-  position: relative;
-  width: 100%;
-  max-width: 1260px;
-  margin-inline: auto;
-  padding: 1rem 0.65rem 3.5rem;
-}
-
-@media (min-width: 640px) {
-  .desk-stage {
-    padding: 1.75rem 1.75rem 5rem;
-  }
-}
-
-@media (min-width: 1280px) {
-  .desk-stage {
-    padding: 2.25rem 4.25rem 6rem;
-  }
-}
-
-/* Main Elevated Cotton-Paper Dossier Sheet */
 .paper-sheet {
   position: relative;
   background-color: var(--color-bg);
+  color: var(--color-text);
   border: 1px solid var(--color-paper-border);
   border-radius: 3px;
   box-shadow: var(--paper-shadow);
-  transition: background-color 260ms var(--ease-signal),
-    border-color 260ms var(--ease-signal);
 }
 
-/* Subtle Stacked Second Sheet Peeking Out Underneath */
 .paper-sheet-underlay {
   position: absolute;
-  inset: 10px -6px -10px 8px;
+  inset: 10px -8px -10px 8px;
   background-color: var(--color-paper-back);
   border: 1px solid var(--color-paper-border);
   border-radius: 3px;
-  transform: rotate(-0.45deg);
   pointer-events: none;
-  z-index: 0;
-  box-shadow: 0 12px 30px -12px var(--color-shadow);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.58);
 }
 
-/* Faint Notebook Vertical Margin Rule on Desktop Paper */
 .paper-margin-rule {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 3.1rem;
+  left: 3rem;
   width: 1px;
   background-color: var(--color-margin-line);
   pointer-events: none;
-  z-index: 1;
 }
 
-/* Inner Padding Inside the Cotton Paper Sheet */
 .paper-inner {
   width: 100%;
   padding-inline: 1.25rem;
@@ -259,19 +209,44 @@ body::before {
 
 @media (min-width: 1024px) {
   .paper-inner {
-    padding-inline: 4.75rem 4rem;
+    padding-inline: 4.5rem 3.75rem;
   }
 }
 
-/* Translucent Masking / Washi Tape Strip */
 .washi-tape {
   background-color: var(--tape-bg);
-  border-inline: 1px dashed var(--tape-border);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  border-inline: 1.5px dashed var(--tape-border);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
   backdrop-filter: blur(1px);
 }
 
-/* Animated Highlighter Marker Swipe */
+.metallic-paperclip {
+  width: 14px;
+  height: 46px;
+  border: 3px solid #cbd5e1;
+  border-radius: 12px;
+  box-shadow: 2px 5px 10px rgba(0, 0, 0, 0.45);
+}
+
+.metallic-paperclip::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 2px;
+  right: 2px;
+  bottom: 9px;
+  border: 2px solid #94a3b8;
+  border-radius: 8px;
+}
+
+.wax-seal {
+  background: radial-gradient(circle at 35% 30%, #b91c1c 0%, #881313 58%, #580b0b 100%);
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.55),
+    inset 0 2px 4px rgba(255, 200, 200, 0.32),
+    inset 0 -3px 6px rgba(40, 0, 0, 0.55);
+}
+
 .marker-highlight {
   position: relative;
   background-image: linear-gradient(
@@ -282,7 +257,7 @@ body::before {
     transparent 100%
   );
   background-repeat: no-repeat;
-  background-size: 100% 42%;
+  background-size: 100% 44%;
   background-position: 0 88%;
   padding-inline: 0.14em;
 }
@@ -304,6 +279,10 @@ body::before {
   font-family: var(--font-display);
 }
 
+.font-monument {
+  font-family: var(--font-monument);
+}
+
 .font-hand {
   font-family: var(--font-hand);
 }
@@ -316,44 +295,37 @@ body::before {
 
 .hero-display {
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5.4vw, 5.35rem);
+  font-size: clamp(2.2rem, 4.6vw, 4.4rem);
   font-weight: 400;
-  font-variation-settings: "opsz" 144, "wght" 400;
-  line-height: 1.03;
-  letter-spacing: -0.034em;
+  font-variation-settings: "opsz" 144, "wght" 420;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
   color: var(--color-text);
 }
 
 .section-display {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 3.8vw, 3.35rem);
+  font-size: clamp(1.75rem, 3.3vw, 3rem);
   font-weight: 400;
-  font-variation-settings: "opsz" 72, "wght" 400;
-  line-height: 1.07;
+  font-variation-settings: "opsz" 72, "wght" 420;
+  line-height: 1.08;
   letter-spacing: -0.028em;
   color: var(--color-text);
 }
 
 .project-display {
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.6vw, 2.35rem);
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
   font-weight: 400;
-  font-variation-settings: "opsz" 72, "wght" 420;
-  line-height: 1.1;
-  letter-spacing: -0.024em;
-  transition: font-variation-settings 260ms var(--ease-signal), color 220ms var(--ease-signal);
-}
-
-.group:hover .project-display,
-.group:focus-visible .project-display {
-  font-variation-settings: "opsz" 72, "wght" 540;
+  font-variation-settings: "opsz" 72, "wght" 430;
+  line-height: 1.12;
+  letter-spacing: -0.022em;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature cobalt draw-underline link */
 .editorial-link {
   position: relative;
   display: inline-flex;
@@ -361,14 +333,14 @@ body::before {
   gap: 0.35rem;
   color: var(--color-blue);
   text-decoration: none;
-  padding-block: 0.2rem;
+  padding-block: 0.15rem;
 }
 
 .editorial-link::after {
   content: "";
   position: absolute;
   left: 0;
-  bottom: 0.05rem;
+  bottom: 0;
   width: 100%;
   height: 1px;
   background-color: var(--color-blue);
@@ -382,11 +354,10 @@ body::before {
   transform: scaleX(1);
 }
 
-/* Signal pulsing dot */
 @keyframes signal-ping {
   0% {
     transform: scale(1);
-    opacity: 0.75;
+    opacity: 0.78;
   }
   75%,
   100% {
@@ -399,30 +370,25 @@ body::before {
   animation: signal-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
-/* Subtle custom scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--desk-bg);
+  background: var(--walnut-950);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-rule-strong);
+  background: #463122;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-muted);
+  background: #6b4b34;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   .signal-dot-ping {
     animation: none !important;
   }
