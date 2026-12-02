@@ -1,6 +1,6 @@
-import { memo } from 'react';
-import { motion, useScroll, useSpring } from 'motion/react';
-import { Command, Volume2, VolumeX } from 'lucide-react';
+import { memo, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { Command, Menu, Volume2, VolumeX, X } from 'lucide-react';
 import { CHAPTERS, type ChapterId } from './spatialConfig';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -13,8 +13,10 @@ interface StoryNavProps {
 }
 
 /**
- * Quiet editorial top bar + live scroll-progress hairline + right-edge chapter spine.
- * Driven by MotionValue scaleX/scaleY (zero per-frame React re-renders, zero backdrop-filter).
+ * Fully responsive editorial navigation bar:
+ * - Mobile & Tablet (< xl): compact top bar + clean slide-down chapter menu
+ * - Desktop (>= xl): full single-line chapter bar + right-margin Roman rail
+ * - Pure GPU scroll progress hairline (zero per-frame React state updates)
  */
 export const StoryNav = memo(function StoryNav({
   activeChapter,
@@ -23,6 +25,7 @@ export const StoryNav = memo(function StoryNav({
   onNavigateChapter,
   onOpenCommand,
 }: StoryNavProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -35,37 +38,38 @@ export const StoryNav = memo(function StoryNav({
 
   const handleJump = (id: ChapterId) => {
     soundEngine.playClick();
+    setMobileMenuOpen(false);
     onNavigateChapter(id);
   };
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#150f0bf5] border-b border-stone-800/80">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-7 py-3 flex items-center justify-between gap-3">
-          {/* Left Identity + Active Chapter Readout */}
-          <div className="flex items-center gap-3 min-w-0">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-[#150f0bf8] border-b border-stone-800/85">
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-3">
+          {/* Left Identity + Active Chapter Readout (Mobile/Tablet) */}
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => handleJump('prologue')}
-              className="font-display text-[1rem] sm:text-[1.08rem] tracking-tight text-[#faf7f2] hover:text-amber-100 bg-transparent border-0 p-0 cursor-pointer whitespace-nowrap"
+              className="font-display text-[0.98rem] sm:text-[1.06rem] tracking-tight text-[#faf7f2] hover:text-amber-100 bg-transparent border-0 p-0 cursor-pointer whitespace-nowrap"
             >
               Emmanuel Oladele
             </button>
             <span
               aria-hidden="true"
-              className="hidden sm:inline lg:hidden text-stone-600"
+              className="hidden sm:inline xl:hidden text-stone-600"
             >
               /
             </span>
-            <span className="hidden sm:inline lg:hidden font-mono text-[11px] text-stone-400 truncate">
+            <span className="hidden sm:inline xl:hidden font-mono text-[11px] text-stone-400 truncate">
               {current.roman}. {current.label}
             </span>
           </div>
 
-          {/* Center Chapter Sequence Selector (Desktop) */}
+          {/* Center Chapter Sequence Selector (Wide Desktop >= xl) */}
           <nav
             aria-label="Story chapters"
-            className="hidden lg:flex items-center gap-1"
+            className="hidden xl:flex items-center gap-1"
           >
             {CHAPTERS.map((ch) => {
               const active = ch.id === activeChapter;
@@ -110,10 +114,29 @@ export const StoryNav = memo(function StoryNav({
                 onOpenCommand();
               }}
               aria-label="Open command menu (Cmd+K)"
-              className="px-2.5 py-1.5 rounded-[2px] bg-[#211812] hover:bg-[#2c2017] text-stone-200 border border-stone-700/70 font-mono text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
+              className="hidden md:inline-flex px-2.5 py-1.5 rounded-[2px] bg-[#211812] hover:bg-[#2c2017] text-stone-200 border border-stone-700/70 font-mono text-[11px] items-center gap-1 cursor-pointer transition-colors"
             >
               <Command className="w-3 h-3" />
-              <span className="hidden sm:inline">K</span>
+              <span>K</span>
+            </button>
+
+            {/* Mobile & Tablet Chapter Menu Toggle (< xl) */}
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setMobileMenuOpen((v) => !v);
+              }}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Toggle chapters menu"
+              className="xl:hidden inline-flex items-center gap-1.5 px-2.5 h-8 rounded-[2px] bg-[#211812] hover:bg-[#2c2017] text-stone-200 border border-stone-700/70 font-mono text-[11px] cursor-pointer transition-colors"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-3.5 h-3.5" />
+              ) : (
+                <Menu className="w-3.5 h-3.5" />
+              )}
+              <span>Chapters</span>
             </button>
           </div>
         </div>
@@ -124,12 +147,48 @@ export const StoryNav = memo(function StoryNav({
           style={{ scaleX: smoothProgress }}
           className="h-[2px] w-full bg-[#c98442] origin-left will-change-transform"
         />
+
+        {/* Responsive Mobile / Tablet Chapter Drawer */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.nav
+              aria-label="Mobile chapters navigation"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="xl:hidden overflow-hidden bg-[#150f0b] border-t border-stone-800"
+            >
+              <div className="px-4 py-3 grid grid-cols-2 sm:grid-cols-3 gap-2 max-w-2xl mx-auto">
+                {CHAPTERS.map((ch) => {
+                  const active = ch.id === activeChapter;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => handleJump(ch.id)}
+                      className="text-left px-3 py-2 rounded-[2px] border font-mono text-[11px] cursor-pointer transition-colors"
+                      style={{
+                        backgroundColor: active ? '#faf7f2' : '#1e1610',
+                        borderColor: active ? '#c98442' : '#3a2d22',
+                        color: active ? '#171513' : '#d6cfc7',
+                      }}
+                    >
+                      <span className="font-semibold">{ch.roman}.</span>{' '}
+                      {ch.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
 
-      {/* Right-Margin Vertical Story Chapter Rail (Wide Desktop) */}
+      {/* Right-Margin Vertical Story Chapter Rail (Wide Desktop >= 1280px) */}
       <aside
         aria-label="Chapter progress"
-        className="fixed right-5 top-1/2 -translate-y-1/2 z-40 hidden xl:flex flex-col items-center gap-3"
+        className="fixed right-4 top-1/2 -translate-y-1/2 z-40 hidden 2xl:flex flex-col items-center gap-3"
       >
         <div className="relative flex flex-col items-center gap-3.5 py-2">
           <div

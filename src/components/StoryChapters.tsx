@@ -146,13 +146,13 @@ export function PrologueChapter({
       ref={sectionRef}
       id="prologue"
       data-chapter="prologue"
-      className="relative min-h-[115vh] lg:min-h-[135vh]"
+      className="relative pt-16 sm:pt-20 pb-10 lg:pt-0 lg:pb-0 lg:min-h-[132vh]"
     >
-      <div className="sticky top-0 min-h-screen flex flex-col justify-center px-4 sm:px-7 pt-20 pb-10">
+      <div className="lg:sticky lg:top-0 lg:min-h-screen flex flex-col justify-center px-3.5 sm:px-7 lg:pt-16 lg:pb-8">
         <div className="relative max-w-[980px] w-full mx-auto">
           <ChapterWatermark roman="I" sectionRef={sectionRef} />
 
-          {/* Plane 1A & 1B: Archival Paper Stack Fanning Out on Scroll */}
+          {/* Plane 1A & 1B: Archival Paper Stack Fanning Out on Scroll (Desktop) */}
           <motion.div
             aria-hidden="true"
             style={
@@ -160,7 +160,7 @@ export function PrologueChapter({
                 ? undefined
                 : { x: backLeftX, rotate: backLeftRotate }
             }
-            className="hidden sm:block pointer-events-none absolute inset-0 rounded-[2px] bg-[#dfd6c6] border border-[#c7bba6] shadow-xl will-change-transform"
+            className="hidden lg:block pointer-events-none absolute inset-0 rounded-[2px] bg-[#dfd6c6] border border-[#c7bba6] shadow-xl will-change-transform"
           />
           <motion.div
             aria-hidden="true"
@@ -169,50 +169,41 @@ export function PrologueChapter({
                 ? undefined
                 : { x: backRightX, rotate: backRightRotate }
             }
-            className="hidden sm:block pointer-events-none absolute inset-0 rounded-[2px] bg-[#ece5d7] border border-[#d4cab7] shadow-xl will-change-transform"
+            className="hidden lg:block pointer-events-none absolute inset-0 rounded-[2px] bg-[#ece5d7] border border-[#d4cab7] shadow-xl will-change-transform"
           />
 
           {/* Plane 2: Primary Archival Cover Sheet */}
           <motion.div
             style={prefersReduced ? undefined : { y: sheetY }}
-            className="paper-sheet relative z-10 p-7 sm:p-11 lg:p-14 will-change-transform"
+            className="paper-sheet relative z-10 p-6 sm:p-10 lg:p-14 will-change-transform"
           >
-            <span
-              aria-hidden="true"
-              className="washi-tape pointer-events-none absolute -top-3 left-12 w-24 h-5 -rotate-2 z-20"
-            />
-            <span
-              aria-hidden="true"
-              className="washi-tape pointer-events-none absolute -top-3 right-12 w-24 h-5 rotate-2 z-20"
-            />
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-5 border-b border-stone-300/80 font-mono text-[11px] text-stone-500">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 sm:pb-5 border-b border-stone-300/80 font-mono text-[10.5px] sm:text-[11px] text-stone-500">
               <span className="text-stone-800 font-medium">
-                Chapter I · Prologue
+                Chapter I · Overview
               </span>
               <span>{PROFILE.location} · Open to Internships</span>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="mt-7 sm:mt-8 grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-8 items-start">
               <div className="lg:col-span-8">
                 <motion.h1
-                  initial={prefersReduced ? false : { opacity: 0, y: 16 }}
+                  initial={prefersReduced ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                  className="font-display text-[2.5rem] sm:text-[3.55rem] font-normal tracking-[-0.03em] leading-[1.01] text-stone-950 m-0"
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  className="font-display text-[2.15rem] sm:text-[3.35rem] font-normal tracking-[-0.03em] leading-[1.03] text-stone-950 m-0"
                 >
                   Emmanuel Ayobola Oladele
                 </motion.h1>
 
                 <motion.p
-                  initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                  initial={prefersReduced ? false : { opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
-                    duration: 0.65,
-                    delay: 0.1,
+                    duration: 0.6,
+                    delay: 0.08,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="mt-5 text-[1.1rem] sm:text-[1.24rem] leading-[1.52] text-stone-700 max-w-[44ch]"
+                  className="mt-4 sm:mt-5 text-[1.05rem] sm:text-[1.22rem] leading-[1.48] text-stone-700 max-w-[44ch]"
                 >
                   {PROFILE.headlinePrefix}{' '}
                   <span className="font-display italic text-stone-950 underline decoration-[#9a4a18]/60 underline-offset-4">
@@ -221,16 +212,18 @@ export function PrologueChapter({
                 </motion.p>
 
                 <motion.p
-                  initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+                  initial={prefersReduced ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{
-                    duration: 0.6,
-                    delay: 0.18,
+                    duration: 0.55,
+                    delay: 0.14,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="mt-4 font-mono text-[11.5px] text-stone-500"
+                  className="mt-3.5 text-sm text-stone-600 leading-relaxed max-w-[56ch]"
                 >
-                  {PROFILE.title}
+                  MBA candidate in Management Information Systems at Lincoln
+                  University (Expected Aug 2027). Former Data Analyst at E.ON
+                  Next Energy UK; currently Technical Lead at Sudd Studio.
                 </motion.p>
 
                 {/* Progressive-Disclosure Sticky Note Triggers */}
@@ -323,23 +316,23 @@ export function PrologueChapter({
                     className="washi-tape pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 w-16 h-4 -rotate-2"
                   />
                   <div className="font-mono text-[10px] uppercase tracking-wider text-stone-600">
-                    The Sequence
+                    Career Path
                   </div>
-                  <div className="mt-1 font-hand text-[1.45rem] leading-tight font-semibold">
-                    From London to Oakland
+                  <div className="mt-1 font-hand text-[1.4rem] leading-tight font-semibold">
+                    Quick Timeline
                   </div>
                   <ol className="mt-2.5 m-0 pl-4 space-y-1 text-[0.83rem] text-stone-800">
-                    <li>London — BSc First-Class &amp; UX</li>
-                    <li>Nottingham — E.ON Next BI &amp; CRM</li>
-                    <li>Oakland — Sudd Studio &amp; MBA (MIS)</li>
+                    <li>2021–22 · London (First-Class BSc &amp; UX)</li>
+                    <li>2022–24 · Nottingham (E.ON Next BI &amp; CRM)</li>
+                    <li>2024–27 · Oakland (Sudd Studio &amp; MBA MIS)</li>
                   </ol>
                 </div>
               </motion.div>
             </div>
 
             {/* Bottom Contact + Scroll Prompt Row */}
-            <div className="mt-9 pt-5 border-t border-stone-300/80 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-5">
+            <div className="mt-8 sm:mt-9 pt-5 border-t border-stone-300/80 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-4 sm:gap-5">
                 <button
                   type="button"
                   onClick={handleCopy}
@@ -385,18 +378,18 @@ export function PrologueChapter({
                 }}
                 className="px-4 py-2 rounded-[2px] bg-[#171513] hover:bg-[#2d2017] text-[#faf7f2] font-mono text-[11px] font-medium inline-flex items-center gap-2 cursor-pointer transition-colors"
               >
-                <span>Begin the Story</span>
+                <span>Read Timeline</span>
                 <ArrowDown className="w-3.5 h-3.5" />
               </button>
             </div>
           </motion.div>
 
-          {/* Subtle Scroll Hint Below Paper (fades out cleanly once scrolling) */}
+          {/* Subtle Scroll Hint Below Paper (Desktop Only) */}
           <motion.div
             style={prefersReduced ? undefined : { opacity: cueOpacity }}
-            className="mt-6 flex items-center justify-center gap-2 font-mono text-[11px] text-stone-400"
+            className="hidden lg:flex mt-6 items-center justify-center gap-2 font-mono text-[11px] text-stone-400"
           >
-            <span>Scroll to follow the sequence</span>
+            <span>Scroll to read sequentially</span>
             <ArrowDown className="w-3.5 h-3.5" />
           </motion.div>
         </div>
@@ -450,22 +443,18 @@ export function FoundationsChapter({ onOpenSticky }: ChapterProps) {
       ref={sectionRef}
       id="foundations"
       data-chapter="foundations"
-      className="relative py-20 sm:py-28 px-4 sm:px-7"
+      className="relative py-12 sm:py-20 lg:py-26 px-3.5 sm:px-7"
     >
       <div className="relative max-w-[980px] w-full mx-auto">
         <ChapterWatermark roman="II" sectionRef={sectionRef} />
 
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 36 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.18 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="paper-sheet relative z-10 p-7 sm:p-11 lg:p-14"
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="paper-sheet relative z-10 p-6 sm:p-10 lg:p-14"
         >
-          <span
-            aria-hidden="true"
-            className="washi-tape pointer-events-none absolute -top-3 left-1/4 w-24 h-5 rotate-1 z-20"
-          />
 
           <div className="flex flex-wrap items-baseline justify-between gap-2 pb-5 border-b border-stone-300/80">
             <div>
@@ -567,15 +556,15 @@ export function FoundationsChapter({ onOpenSticky }: ChapterProps) {
                   className="washi-tape pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 w-16 h-4 rotate-2"
                 />
                 <div className="font-mono text-[10px] uppercase tracking-wider text-stone-600">
-                  First-Class Lesson
+                  Middlesex Capstone
                 </div>
                 <div className="mt-1 font-hand text-[1.4rem] leading-tight font-semibold">
-                  Understand the users before touching code.
+                  Real Estate Systems (3NF)
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-stone-800 m-0">
-                  Pairing systems analysis (ERD &amp; BPMN) with real usability
-                  testing at Gradprentice set the pattern for everything that
-                  came next.
+                  Combined relational ERD modeling, BPMN process maps, Figma
+                  prototypes, and UAT signoff to graduate with First-Class
+                  Honours.
                 </p>
               </div>
             </motion.div>
@@ -591,19 +580,19 @@ export function FoundationsChapter({ onOpenSticky }: ChapterProps) {
    ============================================================================= */
 const EON_BEATS = [
   {
-    step: '01 · Audit',
-    heading: 'Exposing billing discrepancies in SQL & Python',
-    body: 'Extracted, cleaned, and modeled residential energy transaction datasets to isolate recurring tariff and balance variances that manual spreadsheets kept missing.',
+    step: '01 · SQL & Python Audits',
+    heading: 'Billing discrepancy detection',
+    body: 'Extracted, cleaned, and modeled residential energy transaction datasets to isolate recurring tariff and balance variances prior to billing cycles.',
   },
   {
-    step: '02 · Report',
-    heading: 'Automated Tableau & SAP BI leadership views',
-    body: 'Replaced slow recurring reporting cycles with interactive portfolio dashboards giving department leaders real-time visibility into billing health and debt queues.',
+    step: '02 · Tableau & SAP BI',
+    heading: 'Executive portfolio dashboards',
+    body: 'Replaced recurring manual spreadsheet exports with interactive leadership dashboards tracking arrears aging and debt-recovery pipelines.',
   },
   {
-    step: '03 · Migrate',
-    heading: 'Reconciling thousands of CRM accounts',
-    body: 'Wrote multi-stage validation scripts across large-scale CRM cutovers to protect balance parity, regulatory compliance, and uninterrupted customer operations.',
+    step: '03 · CRM Cutovers',
+    heading: 'Account migration validation',
+    body: 'Authored multi-stage reconciliation scripts across thousands of customer records during CRM migrations to protect balance parity and compliance.',
   },
 ];
 
@@ -628,26 +617,18 @@ export function EnterpriseChapter({
       ref={sectionRef}
       id="enterprise"
       data-chapter="enterprise"
-      className="relative py-20 sm:py-28 px-4 sm:px-7"
+      className="relative py-12 sm:py-20 lg:py-26 px-3.5 sm:px-7"
     >
       <div className="relative max-w-[1040px] w-full mx-auto">
         <ChapterWatermark roman="III" sectionRef={sectionRef} />
 
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 36 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.16 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="paper-sheet relative z-10 p-7 sm:p-11 lg:p-14"
+          viewport={{ once: true, amount: 0.14 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="paper-sheet relative z-10 p-6 sm:p-10 lg:p-14"
         >
-          <span
-            aria-hidden="true"
-            className="washi-tape pointer-events-none absolute -top-3 left-14 w-24 h-5 -rotate-2 z-20"
-          />
-          <span
-            aria-hidden="true"
-            className="washi-tape pointer-events-none absolute -top-3 right-14 w-24 h-5 rotate-2 z-20"
-          />
 
           <div className="flex flex-wrap items-baseline justify-between gap-3 pb-5 border-b border-stone-300/80">
             <div>
@@ -719,29 +700,21 @@ export function EnterpriseChapter({
                   }}
                   className="px-4 py-2.5 rounded-[2px] bg-[#171513] hover:bg-[#2d2017] text-[#faf7f2] font-mono text-xs inline-flex items-center gap-2 cursor-pointer transition-colors"
                 >
-                  <span>Unfold Full E.ON Next Case Study</span>
+                  <span>Read Case Study</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
 
-            {/* Right 6 Cols: Counter-Parallax Interactive BI / SQL Artifact */}
+            {/* Right 6 Cols: Counter-Parallax SQL & Pipeline Artifact */}
             <motion.div
               style={prefersReduced ? undefined : { y: visualY }}
               className="lg:col-span-6 will-change-transform"
             >
-              <div className="relative p-3 rounded-[2px] border border-stone-300 bg-[#f2ede4] shadow-md">
-                <span
-                  aria-hidden="true"
-                  className="washi-tape pointer-events-none absolute -top-2.5 right-10 w-16 h-4 rotate-2 z-20"
-                />
-                <div className="h-[310px]">
+              <div className="relative p-2.5 sm:p-3 rounded-[2px] border border-stone-300 bg-[#f2ede4]">
+                <div className="min-h-[260px]">
                   <ProjectVisualFrame projectId="eon-next" />
                 </div>
-                <p className="mt-2.5 mb-0 font-mono text-[10px] text-stone-500">
-                  Interactive artifact — toggle between BI View &amp; SQL Audit
-                  above.
-                </p>
               </div>
             </motion.div>
           </div>
@@ -788,16 +761,7 @@ function StoryProjectCard({
       }}
       className="transition-opacity duration-300 will-change-transform"
     >
-      <div className="paper-sheet p-6 sm:p-9 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
-        <span
-          aria-hidden="true"
-          className="washi-tape pointer-events-none absolute -top-2.5 w-20 h-4 z-20"
-          style={{
-            left: isReversed ? 'auto' : '2.5rem',
-            right: isReversed ? '2.5rem' : 'auto',
-            transform: `rotate(${isReversed ? '2deg' : '-2deg'})`,
-          }}
-        />
+      <div className="paper-sheet p-5 sm:p-8 lg:p-9 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-7 items-center">
 
         {/* Editorial Copy Column */}
         <div
@@ -876,10 +840,12 @@ function StoryProjectCard({
 
         {/* Counter-Parallax Visual Preview Column */}
         <div className={`lg:col-span-6 ${isReversed ? 'lg:order-1' : ''}`}>
-          <div className="p-2.5 rounded-[2px] border border-stone-200 bg-[#f2ede4] overflow-hidden">
+          <div className="p-2 rounded-[2px] border border-stone-200 bg-[#f2ede4] overflow-hidden">
             <motion.div
               style={prefersReduced ? undefined : { y: visualY }}
-              className="h-[225px] sm:h-[245px] will-change-transform"
+              className={`${
+                project.coverImage ? 'aspect-[16/10]' : 'min-h-[220px]'
+              } will-change-transform`}
             >
               <ProjectVisualFrame
                 projectId={project.id}
@@ -916,7 +882,7 @@ export function CraftChapter({
       ref={sectionRef}
       id="craft"
       data-chapter="craft"
-      className="relative py-20 sm:py-28 px-4 sm:px-7"
+      className="relative py-12 sm:py-20 lg:py-26 px-3.5 sm:px-7"
     >
       <div className="relative max-w-[1040px] w-full mx-auto">
         <ChapterWatermark roman="IV" sectionRef={sectionRef} />
@@ -980,9 +946,9 @@ export function CraftChapter({
 
           {/* Real Shipped Sites Filmstrip (Live Screenshots) */}
           <div className="mt-6 pt-5 border-t border-stone-200">
-            <div className="flex items-center justify-between font-mono text-[10.5px] text-stone-500 mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10.5px] text-stone-500 mb-3">
               <span>LIVE SHIPPED SITES · CLICK TO VISIT</span>
-              <span>SUDD STUDIO &amp; OMNITOOL</span>
+              <span className="hidden sm:inline">SUDD STUDIO &amp; OMNITOOL</span>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
@@ -1073,22 +1039,18 @@ export function ToolkitChapter({
       ref={sectionRef}
       id="toolkit"
       data-chapter="toolkit"
-      className="relative py-20 sm:py-28 px-4 sm:px-7"
+      className="relative py-12 sm:py-20 lg:py-26 px-3.5 sm:px-7"
     >
       <div className="relative max-w-[1040px] w-full mx-auto">
         <ChapterWatermark roman="V" sectionRef={sectionRef} />
 
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 34 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.16 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="paper-sheet relative z-10 p-7 sm:p-11 lg:p-14"
+          viewport={{ once: true, amount: 0.14 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="paper-sheet relative z-10 p-6 sm:p-10 lg:p-14"
         >
-          <span
-            aria-hidden="true"
-            className="washi-tape pointer-events-none absolute -top-3 right-16 w-24 h-5 rotate-2 z-20"
-          />
 
           <div className="flex flex-wrap items-baseline justify-between gap-3 pb-5 border-b border-stone-300/80">
             <div>
@@ -1281,39 +1243,30 @@ export function ContactChapter() {
       ref={sectionRef}
       id="contact"
       data-chapter="contact"
-      className="relative py-20 sm:py-28 pb-28 px-4 sm:px-7"
+      className="relative py-12 sm:py-20 pb-24 px-3.5 sm:px-7"
     >
       <div className="relative max-w-[980px] w-full mx-auto">
         <ChapterWatermark roman="VI" sectionRef={sectionRef} />
 
         <motion.div
-          initial={prefersReduced ? false : { opacity: 0, y: 34 }}
+          initial={prefersReduced ? false : { opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.18 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          className="paper-sheet relative z-10 p-7 sm:p-11 lg:p-14"
+          viewport={{ once: true, amount: 0.16 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="paper-sheet relative z-10 p-6 sm:p-10 lg:p-14"
         >
-          <span
-            aria-hidden="true"
-            className="washi-tape pointer-events-none absolute -top-3 left-16 w-24 h-5 -rotate-2 z-20"
-          />
-          <span
-            aria-hidden="true"
-            className="washi-tape pointer-events-none absolute -top-3 right-16 w-24 h-5 rotate-2 z-20"
-          />
-
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-5 border-b border-stone-300/80 font-mono text-[11px] text-stone-500">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 sm:pb-5 border-b border-stone-300/80 font-mono text-[11px] text-stone-500">
             <span className="text-[#9a4a18] uppercase font-medium">
-              Chapter VI · Next Step
+              Chapter VI · Contact
             </span>
             <span>Oakland, CA · Pacific Time</span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-9 mt-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-9 mt-7 sm:mt-8 items-start">
             <div className="lg:col-span-5 space-y-5">
               <div>
-                <h2 className="font-display text-4xl text-stone-950 leading-[1.06] m-0">
-                  Let&rsquo;s write the next chapter.
+                <h2 className="font-display text-3xl sm:text-4xl text-stone-950 leading-[1.06] m-0">
+                  Get in touch.
                 </h2>
                 <p className="mt-3 text-sm text-stone-600 leading-relaxed">
                   Seeking <strong>BI, Data &amp; Systems Analyst</strong>{' '}

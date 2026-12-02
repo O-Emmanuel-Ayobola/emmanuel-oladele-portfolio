@@ -1,16 +1,5 @@
 import { useState } from 'react';
-import {
-  CheckCircle2,
-  Cpu,
-  Database,
-  Layers,
-  MessageSquareText,
-  ShieldCheck,
-  Table2,
-  Terminal,
-  TrendingDown,
-  TrendingUp,
-} from 'lucide-react';
+import { Database, FileCode2, GitBranch, Layers, Terminal } from 'lucide-react';
 import type { ProjectId } from '../data/portfolio';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -19,197 +8,111 @@ interface VisualProps {
 }
 
 /* =============================================================================
-   1. E.ON NEXT — INTERACTIVE BI VIEW & SQL / CRM RECONCILIATION
+   1. E.ON NEXT — HONEST SQL RECONCILIATION & BI PIPELINE ARTIFACT (NDA-SAFE)
+   Zero fabricated chart metrics or synthetic KPI cards.
    ============================================================================= */
-const EON_STAGES = [
-  { q: 'Q1', billing: 88, parity: 76, note: 'Legacy billing anomaly audit' },
-  { q: 'Q2', billing: 80, parity: 86, note: 'SQL & Python validation live' },
-  { q: 'Q3', billing: 72, parity: 95, note: 'Tableau & SAP BI dashboards' },
-  { q: 'Q4', billing: 64, parity: 99, note: 'CRM migration reconciled' },
+const EON_PIPELINE = [
+  {
+    stage: '01 · Extraction & Audit',
+    tools: 'SQL · Python · Excel',
+    detail:
+      'Isolate tariff variances and balance mismatches across legacy consumer billing extracts prior to statement runs.',
+  },
+  {
+    stage: '02 · Executive Reporting',
+    tools: 'Tableau · SAP BI',
+    detail:
+      'Standardized portfolio health views tracking arrears aging, debt recovery queues, and resolution turnaround.',
+  },
+  {
+    stage: '03 · CRM Cutover Parity',
+    tools: 'SQL Validation Scripts',
+    detail:
+      'Pre- and post-migration account reconciliation across thousands of customer records safeguarding billing compliance.',
+  },
 ];
 
 function EonNextVisual({ compact = false }: VisualProps) {
-  const [mode, setMode] = useState<'bi' | 'sql'>('bi');
-  const [activeQ, setActiveQ] = useState(3);
+  const [mode, setMode] = useState<'sql' | 'pipeline'>('sql');
 
   return (
-    <div
-      className="w-full h-full flex flex-col justify-between rounded-[2px] border overflow-hidden select-none"
-      style={{
-        backgroundColor: 'var(--color-bg-elevated)',
-        borderColor: 'var(--color-rule)',
-      }}
-    >
-      <div
-        className="flex items-center justify-between gap-2 px-4 py-2 border-b"
-        style={{
-          borderColor: 'var(--color-rule)',
-          backgroundColor: 'var(--color-bg-soft)',
-        }}
-      >
+    <div className="w-full h-full flex flex-col justify-between rounded-[2px] border border-stone-200 bg-[#fffdf9] overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-stone-200 bg-[#f2ede4]">
         <div className="flex items-center gap-2 min-w-0">
-          <span
-            className="w-2 h-2 rounded-full shrink-0"
-            style={{ backgroundColor: 'var(--color-green)' }}
-          />
-          <span className="font-mono-label truncate text-stone-600">
-            E.ON NEXT · BI &amp; CRM RECONCILIATION
+          <Terminal className="w-3.5 h-3.5 text-stone-600 shrink-0" />
+          <span className="font-mono text-[10px] text-stone-700 truncate">
+            E.ON NEXT · SQL &amp; BI ARCHITECTURE (NDA)
           </span>
         </div>
 
         {!compact && (
           <div className="inline-flex rounded-[2px] border border-stone-300 p-0.5 bg-white">
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playClick();
-                setMode('bi');
-              }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer"
-              style={{
-                backgroundColor: mode === 'bi' ? '#151c26' : 'transparent',
-                color: mode === 'bi' ? '#faf7f0' : '#4b5563',
-              }}
-            >
-              <TrendingUp className="w-3 h-3" />
-              <span>BI View</span>
-            </button>
             <button
               type="button"
               onClick={() => {
                 soundEngine.playClick();
                 setMode('sql');
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer"
+              className="px-2.5 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer border-0"
               style={{
-                backgroundColor: mode === 'sql' ? '#151c26' : 'transparent',
-                color: mode === 'sql' ? '#faf7f0' : '#4b5563',
+                backgroundColor: mode === 'sql' ? '#171513' : 'transparent',
+                color: mode === 'sql' ? '#faf7f2' : '#57524c',
               }}
             >
-              <Terminal className="w-3 h-3" />
-              <span>SQL Audit</span>
+              SQL Audit
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setMode('pipeline');
+              }}
+              className="px-2.5 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer border-0"
+              style={{
+                backgroundColor: mode === 'pipeline' ? '#171513' : 'transparent',
+                color: mode === 'pipeline' ? '#faf7f2' : '#57524c',
+              }}
+            >
+              Pipeline
             </button>
           </div>
         )}
       </div>
 
-      {mode === 'bi' || compact ? (
-        <div
-          className={
-            compact
-              ? 'p-4 flex-1 flex flex-col justify-between gap-3'
-              : 'p-5 flex-1 flex flex-col justify-between gap-4'
-          }
-        >
-          <div className="grid grid-cols-2 gap-3">
-            <div className="p-3 rounded-[2px] border border-stone-200 bg-white">
-              <div className="flex items-center justify-between font-mono text-[10px] text-stone-500">
-                <span>BILLING DISCREPANCY</span>
-                <TrendingDown className="w-3.5 h-3.5 text-emerald-700" />
-              </div>
-              <div className="mt-1 font-display text-xl text-emerald-700 leading-none">
-                Streamlined
-              </div>
-            </div>
-
-            <div className="p-3 rounded-[2px] border border-stone-200 bg-white">
-              <div className="flex items-center justify-between font-mono text-[10px] text-stone-500">
-                <span>CRM PARITY</span>
-                <TrendingUp className="w-3.5 h-3.5 text-blue-700" />
-              </div>
-              <div className="mt-1 font-display text-xl text-blue-700 leading-none">
-                99.9% Verified
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <div className="grid grid-cols-4 gap-2.5 items-end h-20 md:h-24 pt-1">
-              {EON_STAGES.map((row, idx) => {
-                const isSelected = activeQ === idx;
-                const inner = (
-                  <>
-                    <div className="flex items-end gap-1.5 h-full">
-                      <div
-                        className="flex-1 rounded-t-[1px] transition-opacity duration-200"
-                        style={{
-                          height: `${row.billing}%`,
-                          backgroundColor: '#15803d',
-                          opacity: isSelected ? 0.92 : 0.4,
-                        }}
-                      />
-                      <div
-                        className="flex-1 rounded-t-[1px] transition-opacity duration-200"
-                        style={{
-                          height: `${row.parity}%`,
-                          backgroundColor: '#1d4ed8',
-                          opacity: isSelected ? 0.92 : 0.4,
-                        }}
-                      />
-                    </div>
-                    <span className="font-mono text-[10px] text-stone-600 tabular-nums">
-                      {row.q}
-                    </span>
-                  </>
-                );
-                return compact ? (
-                  <div
-                    key={row.q}
-                    className="h-full flex flex-col justify-end gap-1"
-                  >
-                    {inner}
-                  </div>
-                ) : (
-                  <button
-                    key={row.q}
-                    type="button"
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setActiveQ(idx);
-                    }}
-                    className="h-full flex flex-col justify-end gap-1 text-left cursor-pointer bg-transparent border-0 p-0"
-                  >
-                    {inner}
-                  </button>
-                );
-              })}
-            </div>
-
-            {!compact && (
-              <div className="flex items-center justify-between pt-2 border-t border-stone-200 font-mono text-[10.5px] text-stone-600">
-                <span>
-                  {EON_STAGES[activeQ].q}: {EON_STAGES[activeQ].note}
-                </span>
-                <span>SQL · Python · Tableau · SAP BI</span>
-              </div>
-            )}
+      {mode === 'sql' ? (
+        <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-3 font-mono text-[10.5px] sm:text-[11px]">
+          <pre className="p-3 rounded-[2px] border border-stone-200 bg-[#faf7f2] overflow-x-auto m-0 text-stone-800 leading-relaxed">
+            <code>{`-- CRM Cutover Balance Parity Check
+SELECT a.account_id,
+       a.tariff_code,
+       a.legacy_balance - b.crm_balance AS variance
+FROM   legacy_billing_extract a
+JOIN   target_crm_accounts b
+  ON   a.account_id = b.account_id
+WHERE  ABS(a.legacy_balance - b.crm_balance) > 0.01
+ORDER  BY ABS(variance) DESC;`}</code>
+          </pre>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-stone-500">
+            <span>SQL · Python (Pandas) · Tableau · SAP BI</span>
+            <span>Representative NDA-safe query pattern</span>
           </div>
         </div>
       ) : (
-        <div className="p-5 flex-1 flex flex-col justify-between gap-3 font-mono text-[11px]">
-          <pre className="p-3.5 rounded-[2px] border border-stone-200 bg-white overflow-x-auto m-0 text-stone-800 leading-relaxed">
-            <code>{`SELECT a.account_id, a.tariff_code,
-       a.legacy_balance_gbp - b.crm_balance_gbp AS variance_gbp
-FROM legacy_billing_extract a
-JOIN target_crm_accounts b ON a.account_id = b.account_id
-WHERE ABS(a.legacy_balance_gbp - b.crm_balance_gbp) > 0.01
-ORDER BY ABS(variance_gbp) DESC;`}</code>
-          </pre>
-          <div className="grid grid-cols-3 gap-2 text-[10px] text-stone-600">
-            {[
-              'Thousands of Accounts Audited',
-              'SAP BI Automated Views',
-              'Debt Pipeline Optimized',
-            ].map((item) => (
-              <div
-                key={item}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border border-stone-200 bg-white"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                <span className="truncate">{item}</span>
+        <div className="p-4 flex-1 flex flex-col justify-center gap-2.5">
+          {EON_PIPELINE.map((item) => (
+            <div
+              key={item.stage}
+              className="p-3 rounded-[2px] border border-stone-200 bg-[#faf7f2]"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-[10.5px]">
+                <span className="font-semibold text-stone-900">{item.stage}</span>
+                <span className="text-[#9a4a18]">{item.tools}</span>
               </div>
-            ))}
-          </div>
+              <p className="mt-1 text-xs text-stone-600 leading-snug m-0">
+                {item.detail}
+              </p>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -217,275 +120,90 @@ ORDER BY ABS(variance_gbp) DESC;`}</code>
 }
 
 /* =============================================================================
-   2. JUMIA BIS — INTERACTIVE WEKA SENTIMENT & OPERATIONAL BOTTLENECK DASHBOARD
+   2. JUMIA BIS — HONEST WEKA TEXT-MINING & TABLEAU METHODOLOGY
+   Zero fabricated percentages or fake bar gauges.
    ============================================================================= */
-const JUMIA_CLUSTERS = [
+const JUMIA_STAGES = [
   {
-    topic: 'Logistics & Tracking',
-    sentiment: '64% Negative',
-    signal: 'Last-mile ETA variance & hub scan delays',
-    action: 'Real-time carrier webhook + SMS ETA alerts',
-    bar: 78,
+    phase: '01 · Corpus Preparation',
+    tool: 'WEKA StringToWordVector',
+    detail: 'Tokenization, lowercase normalization, and stop-word removal on unstructured consumer app reviews.',
   },
   {
-    topic: 'Order Fulfillment',
-    sentiment: '52% Mixed',
-    signal: 'Stockout cancellations across 3P vendors',
-    action: 'Automated vendor inventory sync threshold',
-    bar: 62,
+    phase: '02 · Classification',
+    tool: 'WEKA Text Mining',
+    detail: 'Grouped operational complaints across last-mile logistics tracking, 3P stockouts, and post-purchase refunds.',
   },
   {
-    topic: 'CRM & Refunds',
-    sentiment: '71% Positive',
-    signal: 'Fast refund turnaround lifts repeat orders',
-    action: 'Prioritize VIP dispute routing in CRM',
-    bar: 86,
+    phase: '03 · Executive BI Views',
+    tool: 'Tableau Dashboards',
+    detail: 'Mapped categorized pain points against supply-chain fulfillment stages and CRM retention playbooks.',
   },
 ];
 
 function JumiaBisVisual({ compact = false }: VisualProps) {
-  const [selectedIdx, setSelectedIdx] = useState(0);
-  const current = JUMIA_CLUSTERS[selectedIdx];
-
   return (
-    <div
-      className="w-full h-full flex flex-col justify-between rounded-[2px] border overflow-hidden select-none"
-      style={{
-        backgroundColor: 'var(--color-bg-elevated)',
-        borderColor: 'var(--color-rule)',
-      }}
-    >
-      <div
-        className="flex items-center justify-between gap-2 px-4 py-2 border-b"
-        style={{
-          borderColor: 'var(--color-rule)',
-          backgroundColor: 'var(--color-bg-soft)',
-        }}
-      >
+    <div className="w-full h-full flex flex-col justify-between rounded-[2px] border border-stone-200 bg-[#fffdf9] overflow-hidden">
+      <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-stone-200 bg-[#f2ede4]">
         <div className="flex items-center gap-2 min-w-0">
-          <MessageSquareText className="w-3.5 h-3.5 text-blue-700 shrink-0" />
-          <span className="font-mono-label truncate text-stone-600">
+          <GitBranch className="w-3.5 h-3.5 text-stone-600 shrink-0" />
+          <span className="font-mono text-[10px] text-stone-700 truncate">
             JUMIA BIS · WEKA TEXT MINING + TABLEAU
           </span>
         </div>
-        <span className="font-mono text-[10px] text-emerald-700 font-semibold">
-          SENTIMENT MODEL
+        <span className="font-mono text-[9.5px] text-stone-500 shrink-0">
+          METHODOLOGY
         </span>
       </div>
 
-      <div className={compact ? 'p-4 flex-1 flex flex-col justify-between gap-2.5' : 'p-5 flex-1 flex flex-col justify-between gap-4'}>
-        <div className="space-y-2">
-          {JUMIA_CLUSTERS.map((cluster, idx) => {
-            const active = selectedIdx === idx;
-            const inner = (
-              <>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-stone-900">
-                    {cluster.topic}
-                  </span>
-                  <span className="font-mono text-[10px] text-stone-600">
-                    {cluster.sentiment}
-                  </span>
-                </div>
-                <div className="mt-1.5 h-1.5 w-full rounded-full bg-stone-200 overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{
-                      width: `${cluster.bar}%`,
-                      backgroundColor:
-                        idx === 0
-                          ? '#d97706'
-                          : idx === 1
-                          ? '#1d4ed8'
-                          : '#15803d',
-                    }}
-                  />
-                </div>
-              </>
-            );
-
-            return compact ? (
-              <div
-                key={cluster.topic}
-                className="px-3 py-2 rounded-[2px] border border-stone-200 bg-white"
-              >
-                {inner}
-              </div>
-            ) : (
-              <button
-                key={cluster.topic}
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setSelectedIdx(idx);
-                }}
-                className="w-full text-left px-3.5 py-2.5 rounded-[2px] border transition-colors cursor-pointer"
-                style={{
-                  borderColor: active ? '#1d4ed8' : '#e5e7eb',
-                  backgroundColor: active ? '#eff6ff' : '#ffffff',
-                }}
-              >
-                {inner}
-              </button>
-            );
-          })}
-        </div>
-
-        {!compact && (
-          <div className="p-3 rounded-[2px] border border-stone-200 bg-white font-mono text-[10.5px] space-y-1">
-            <div className="text-stone-500">
-              DETECTED FAILURE SIGNAL:{' '}
-              <span className="text-stone-900 font-medium">{current.signal}</span>
+      <div className={compact ? 'p-3.5 flex-1 flex flex-col justify-center gap-2' : 'p-4 sm:p-5 flex-1 flex flex-col justify-center gap-3'}>
+        {JUMIA_STAGES.map((st) => (
+          <div
+            key={st.phase}
+            className="p-2.5 sm:p-3 rounded-[2px] border border-stone-200 bg-[#faf7f2]"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2 font-mono text-[10px]">
+              <span className="font-semibold text-stone-900">{st.phase}</span>
+              <span className="text-[#9a4a18]">{st.tool}</span>
             </div>
-            <div className="text-emerald-700">
-              RECOMMENDED ACTION: {current.action}
-            </div>
+            <p className="mt-1 text-[11.5px] sm:text-xs text-stone-600 leading-snug m-0">
+              {st.detail}
+            </p>
           </div>
-        )}
+        ))}
       </div>
     </div>
   );
 }
 
 /* =============================================================================
-   3. OMNI TOOL — LIVE CLIENT-SIDE WEBASSEMBLY UTILITY PREVIEW
+   3. PROPERTY RADAR & REMS — HONEST 3NF ERD SCHEMA & SDLC ARTIFACT
+   Zero fake tenant rows ("M. Vance" / "D. Chen" removed completely).
    ============================================================================= */
-type OmniMode = 'csv' | 'hash' | 'b64';
+const ERD_TABLES = [
+  { name: 'properties', pk: 'property_id', fk: 'broker_id', rel: '1 : N' },
+  { name: 'units', pk: 'unit_id', fk: 'property_id', rel: '1 : N' },
+  { name: 'leases', pk: 'lease_id', fk: 'unit_id, tenant_id', rel: 'N : 1' },
+  { name: 'payments', pk: 'payment_id', fk: 'lease_id', rel: 'N : 1' },
+];
 
-const OMNI_SAMPLES: Record<
-  OmniMode,
-  { label: string; input: string; output: string; time: string }
-> = {
-  csv: {
-    label: 'JSON → CSV',
-    input: '[{"account":"EON-401","status":"reconciled","delta":0.00}]',
-    output: 'account,status,delta\nEON-401,reconciled,0.00',
-    time: '0.4ms · Local WASM',
-  },
-  hash: {
-    label: 'SHA-256 Privacy',
-    input: 'customer_id=849201 · Oakland_CA',
-    output: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
-    time: '0.2ms · Zero Upload',
-  },
-  b64: {
-    label: 'Base64 Utility',
-    input: 'emmayobola.web.app // Omni Tool',
-    output: 'ZW1tYXlvYm9sYS53ZWIuYXBwIC8vIE9tbmkgVG9vbA==',
-    time: '0.1ms · On-Device',
-  },
-};
-
-function OmniToolVisual({ compact = false }: VisualProps) {
-  const [tool, setTool] = useState<OmniMode>('csv');
-  const sample = OMNI_SAMPLES[tool];
-
-  return (
-    <div
-      className="w-full h-full flex flex-col justify-between rounded-[2px] border overflow-hidden select-none"
-      style={{
-        backgroundColor: 'var(--color-bg-elevated)',
-        borderColor: 'var(--color-rule)',
-      }}
-    >
-      <div
-        className="flex items-center justify-between gap-2 px-4 py-2 border-b"
-        style={{
-          borderColor: 'var(--color-rule)',
-          backgroundColor: 'var(--color-bg-soft)',
-        }}
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <Cpu className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-          <span className="font-mono-label truncate text-stone-600">
-            OMNI TOOL · 25+ WASM UTILITIES
-          </span>
-        </div>
-        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-700 font-semibold">
-          <ShieldCheck className="w-3 h-3" />
-          0% CLOUD
-        </span>
-      </div>
-
-      <div className={compact ? 'p-4 flex-1 flex flex-col justify-between gap-2' : 'p-5 flex-1 flex flex-col justify-between gap-3.5'}>
-        {!compact && (
-          <div className="flex flex-wrap gap-2">
-            {(Object.keys(OMNI_SAMPLES) as OmniMode[]).map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick();
-                  setTool(k);
-                }}
-                className="px-2.5 py-1 rounded-[2px] border font-mono text-[10px] cursor-pointer transition-colors"
-                style={{
-                  borderColor: tool === k ? '#151c26' : '#d6d3d1',
-                  backgroundColor: tool === k ? '#151c26' : '#ffffff',
-                  color: tool === k ? '#faf7f0' : '#4b5563',
-                }}
-              >
-                {OMNI_SAMPLES[k].label}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
-          <div className="p-3 rounded-[2px] border border-stone-200 bg-white font-mono text-[10.5px]">
-            <div className="text-[9px] uppercase text-stone-400 mb-1">
-              INPUT PAYLOAD
-            </div>
-            <div className="text-stone-700 break-all leading-relaxed">
-              {sample.input}
-            </div>
-          </div>
-
-          <div className="p-3 rounded-[2px] border border-emerald-200 bg-emerald-50/40 font-mono text-[10.5px]">
-            <div className="text-[9px] uppercase text-emerald-700 mb-1">
-              CLIENT OUTPUT ({sample.time})
-            </div>
-            <div className="text-stone-900 break-all whitespace-pre-wrap leading-relaxed">
-              {sample.output}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* =============================================================================
-   4. PROPERTY RADAR & REAL ESTATE MANAGEMENT SYSTEM — 3NF ERD + LEDGER
-   ============================================================================= */
-const UNITS_DATA = [
-  { unit: 'OAK-104', tenant: 'M. Vance', status: 'Occupied', leaseEnd: 'Aug 2027' },
-  { unit: 'OAK-209', tenant: 'D. Chen', status: 'Renewal Due', leaseEnd: 'Jan 2027' },
-  { unit: 'OAK-312', tenant: '—', status: 'Vacant', leaseEnd: 'Ready' },
+const SDLC_STEPS = [
+  'Qualitative interviews & broker transparency gap analysis',
+  'BPMN 2.0 leasing workflow models & functional specifications',
+  '3NF relational SQL schema eliminating redundant lease records',
+  'Interactive Figma prototypes validated through unit, integration & UAT testing',
 ];
 
 function PropertyRadarVisual({ compact = false }: VisualProps) {
-  const [view, setView] = useState<'schema' | 'ledger'>('schema');
+  const [view, setView] = useState<'erd' | 'sdlc'>('erd');
 
   return (
-    <div
-      className="w-full h-full flex flex-col justify-between rounded-[2px] border overflow-hidden select-none"
-      style={{
-        backgroundColor: 'var(--color-bg-elevated)',
-        borderColor: 'var(--color-rule)',
-      }}
-    >
-      <div
-        className="flex items-center justify-between gap-2 px-4 py-2 border-b"
-        style={{
-          borderColor: 'var(--color-rule)',
-          backgroundColor: 'var(--color-bg-soft)',
-        }}
-      >
+    <div className="w-full h-full flex flex-col justify-between rounded-[2px] border border-stone-200 bg-[#fffdf9] overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-stone-200 bg-[#f2ede4]">
         <div className="flex items-center gap-2 min-w-0">
-          <Database className="w-3.5 h-3.5 text-blue-700 shrink-0" />
-          <span className="font-mono-label truncate text-stone-600">
-            PROPERTY RADAR · 3NF RELATIONAL ERD
+          <Database className="w-3.5 h-3.5 text-stone-600 shrink-0" />
+          <span className="font-mono text-[10px] text-stone-700 truncate">
+            PROPERTY RADAR · 3NF RELATIONAL SCHEMA
           </span>
         </div>
 
@@ -495,96 +213,63 @@ function PropertyRadarVisual({ compact = false }: VisualProps) {
               type="button"
               onClick={() => {
                 soundEngine.playClick();
-                setView('schema');
+                setView('erd');
               }}
-              className="inline-flex items-center gap-1 px-2 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer border-0"
               style={{
-                backgroundColor: view === 'schema' ? '#151c26' : 'transparent',
-                color: view === 'schema' ? '#faf7f0' : '#4b5563',
+                backgroundColor: view === 'erd' ? '#171513' : 'transparent',
+                color: view === 'erd' ? '#faf7f2' : '#57524c',
               }}
             >
               <Layers className="w-3 h-3" />
-              <span>ERD</span>
+              <span>3NF ERD</span>
             </button>
             <button
               type="button"
               onClick={() => {
                 soundEngine.playClick();
-                setView('ledger');
+                setView('sdlc');
               }}
-              className="inline-flex items-center gap-1 px-2 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer border-0"
               style={{
-                backgroundColor: view === 'ledger' ? '#151c26' : 'transparent',
-                color: view === 'ledger' ? '#faf7f0' : '#4b5563',
+                backgroundColor: view === 'sdlc' ? '#171513' : 'transparent',
+                color: view === 'sdlc' ? '#faf7f2' : '#57524c',
               }}
             >
-              <Table2 className="w-3 h-3" />
-              <span>Leases</span>
+              <FileCode2 className="w-3 h-3" />
+              <span>SDLC / UAT</span>
             </button>
           </div>
         )}
       </div>
 
-      {view === 'schema' || compact ? (
-        <div className="p-4 md:p-5 flex-1 flex flex-col justify-center gap-3">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {[
-              { name: 'properties', pk: 'property_id', rel: '1 : N' },
-              { name: 'units', pk: 'unit_id', rel: '1 : N' },
-              { name: 'leases', pk: 'lease_id', rel: 'N : 1' },
-              { name: 'payments', pk: 'txn_id', rel: 'N : 1' },
-            ].map((tbl, idx) => (
+      {view === 'erd' || compact ? (
+        <div className="p-3.5 sm:p-4 flex-1 flex flex-col justify-center gap-3">
+          <div className="grid grid-cols-2 gap-2.5">
+            {ERD_TABLES.map((tbl) => (
               <div
                 key={tbl.name}
-                className="p-3 rounded-[2px] border bg-white"
-                style={{ borderColor: idx === 2 ? '#1d4ed8' : '#e5e7eb' }}
+                className="p-2.5 sm:p-3 rounded-[2px] border border-stone-200 bg-[#faf7f2]"
               >
                 <div className="flex items-center justify-between font-mono text-[11px] font-semibold text-stone-900">
                   <span>{tbl.name}</span>
-                  <span className="text-[9px] text-emerald-700">{tbl.rel}</span>
+                  <span className="text-[9.5px] text-[#9a4a18]">{tbl.rel}</span>
                 </div>
-                <div className="mt-2 pt-1.5 border-t border-stone-100 font-mono text-[10px] text-stone-500">
-                  PK {tbl.pk}
+                <div className="mt-1.5 pt-1.5 border-t border-stone-200/80 font-mono text-[9.5px] text-stone-600 space-y-0.5">
+                  <div>PK · {tbl.pk}</div>
+                  <div className="truncate text-stone-500">FK · {tbl.fk}</div>
                 </div>
               </div>
             ))}
           </div>
-          {!compact && (
-            <div className="font-mono text-[10px] text-stone-500 flex justify-between pt-2 border-t border-stone-200">
-              <span>UCD → BPMN → 3NF ERD → UAT Validated</span>
-              <span className="text-blue-700">First-Class BSc Capstone</span>
-            </div>
-          )}
         </div>
       ) : (
-        <div className="p-5 flex-1 flex flex-col justify-center">
-          <div className="rounded-[2px] border border-stone-200 bg-white divide-y divide-stone-100">
-            {UNITS_DATA.map((row) => (
-              <div
-                key={row.unit}
-                className="grid grid-cols-4 gap-2 px-3.5 py-2.5 text-xs items-center"
-              >
-                <span className="font-mono text-stone-900">{row.unit}</span>
-                <span className="text-stone-600">{row.tenant}</span>
-                <span
-                  className="font-mono text-[10.5px]"
-                  style={{
-                    color:
-                      row.status === 'Occupied'
-                        ? '#15803d'
-                        : row.status === 'Renewal Due'
-                        ? '#1d4ed8'
-                        : '#78716c',
-                  }}
-                >
-                  {row.status}
-                </span>
-                <span className="text-right font-mono text-[10.5px] text-stone-500">
-                  {row.leaseEnd}
-                </span>
-              </div>
+        <div className="p-4 sm:p-5 flex-1 flex flex-col justify-center">
+          <ol className="m-0 pl-5 space-y-2.5 text-xs sm:text-sm text-stone-700">
+            {SDLC_STEPS.map((s) => (
+              <li key={s}>{s}</li>
             ))}
-          </div>
+          </ol>
         </div>
       )}
     </div>
@@ -592,7 +277,7 @@ function PropertyRadarVisual({ compact = false }: VisualProps) {
 }
 
 /* =============================================================================
-   5. SUDD STUDIO — REAL LIVE CLIENT BUILDS GALLERY
+   4. SUDD STUDIO — REAL LIVE CLIENT BUILDS GALLERY
    ============================================================================= */
 const SUDD_GALLERY = [
   {
@@ -650,20 +335,8 @@ function SuddStudioVisual({ compact = false }: VisualProps) {
   }
 
   return (
-    <div
-      className="w-full h-full flex flex-col rounded-[2px] border overflow-hidden select-none"
-      style={{
-        backgroundColor: 'var(--color-bg-elevated)',
-        borderColor: 'var(--color-rule)',
-      }}
-    >
-      <div
-        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b"
-        style={{
-          borderColor: 'var(--color-rule)',
-          backgroundColor: 'var(--color-bg-soft)',
-        }}
-      >
+    <div className="w-full h-full flex flex-col rounded-[2px] border border-stone-200 bg-[#fffdf9] overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-stone-200 bg-[#f2ede4]">
         <div className="flex flex-wrap items-center gap-1">
           {SUDD_GALLERY.map((item, i) => (
             <button
@@ -694,7 +367,7 @@ function SuddStudioVisual({ compact = false }: VisualProps) {
         </a>
       </div>
 
-      <div className="relative flex-1 bg-stone-900 overflow-hidden min-h-[290px]">
+      <div className="relative flex-1 bg-stone-900 overflow-hidden aspect-[16/10]">
         <img
           src={current.img}
           alt={current.caption}
@@ -702,37 +375,27 @@ function SuddStudioVisual({ compact = false }: VisualProps) {
         />
       </div>
 
-      <div className="px-4 py-2 border-t border-stone-200 bg-white font-mono text-[10.5px] text-stone-600">
+      <div className="px-3.5 py-2 border-t border-stone-200 bg-white font-mono text-[10.5px] text-stone-600">
         {current.caption}
       </div>
     </div>
   );
 }
 
+/* =============================================================================
+   5. OMNITOOL — REAL LIVE SCREENSHOT GALLERY (HOME + 43 TOOLS DIRECTORY)
+   ============================================================================= */
 function OmniToolGalleryVisual() {
-  const [tab, setTab] = useState<'home' | 'directory' | 'demo'>('home');
+  const [tab, setTab] = useState<'home' | 'directory'>('home');
 
   return (
-    <div
-      className="w-full h-full flex flex-col rounded-[2px] border overflow-hidden select-none"
-      style={{
-        backgroundColor: 'var(--color-bg-elevated)',
-        borderColor: 'var(--color-rule)',
-      }}
-    >
-      <div
-        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b"
-        style={{
-          borderColor: 'var(--color-rule)',
-          backgroundColor: 'var(--color-bg-soft)',
-        }}
-      >
+    <div className="w-full h-full flex flex-col rounded-[2px] border border-stone-200 bg-[#fffdf9] overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 border-b border-stone-200 bg-[#f2ede4]">
         <div className="flex items-center gap-1">
           {(
             [
               { id: 'home', label: 'Live App Home' },
               { id: 'directory', label: '43 Tools Directory' },
-              { id: 'demo', label: 'WASM Preview' },
             ] as const
           ).map((t) => (
             <button
@@ -763,29 +426,23 @@ function OmniToolGalleryVisual() {
         </a>
       </div>
 
-      {tab === 'demo' ? (
-        <div className="flex-1">
-          <OmniToolVisual />
-        </div>
-      ) : (
-        <div className="relative flex-1 bg-[#07151a] overflow-hidden min-h-[300px]">
-          <img
-            src={
-              tab === 'home'
-                ? '/images/omnitool-live.jpg'
-                : '/images/omnitool-tools-live.jpg'
-            }
-            alt="Live screenshot of OmniTool WebAssembly suite"
-            className="w-full h-full object-cover object-top block"
-          />
-        </div>
-      )}
+      <div className="relative flex-1 bg-[#07151a] overflow-hidden aspect-[16/10]">
+        <img
+          src={
+            tab === 'home'
+              ? '/images/omnitool-live.jpg'
+              : '/images/omnitool-tools-live.jpg'
+          }
+          alt="Live screenshot of OmniTool WebAssembly suite"
+          className="w-full h-full object-cover object-top block"
+        />
+      </div>
     </div>
   );
 }
 
 /* =============================================================================
-   SMART WRAPPER: REAL LIVE SCREENSHOTS FIRST, INTERACTIVE WALKTHROUGHS FOR NDA/DATA
+   WRAPPER: REAL LIVE SCREENSHOTS FIRST, DOCUMENTARY ARTIFACTS FOR NDA/ACADEMIC
    ============================================================================= */
 interface ProjectVisualFrameProps {
   projectId: ProjectId;
@@ -817,11 +474,7 @@ export function ProjectVisualFrame({
     case 'eon-next':
       return <EonNextVisual compact={compact} />;
     case 'omni-tool':
-      return compact ? (
-        <OmniToolVisual compact />
-      ) : (
-        <OmniToolGalleryVisual />
-      );
+      return <OmniToolGalleryVisual />;
     case 'sudd-studio':
       return <SuddStudioVisual compact={compact} />;
     case 'jumia-bis':

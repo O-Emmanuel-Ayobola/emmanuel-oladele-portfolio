@@ -32,13 +32,28 @@ function TypewriterPin({
   active: boolean;
 }) {
   const prefersReduced = useReducedMotion();
-  // ~9.2px per monospace character, clamped neatly inside the input width
-  const offsetPx = Math.min(440, Math.max(6, charProgress * 9.2));
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [maxTravel, setMaxTravel] = useState(240);
+
+  useEffect(() => {
+    const updateWidth = () => {
+      if (trackRef.current) {
+        setMaxTravel(Math.max(120, trackRef.current.clientWidth - 26));
+      }
+    };
+    updateWidth();
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, []);
+
+  // ~9px per monospace character, safely clamped to actual input width on mobile & desktop
+  const offsetPx = Math.min(maxTravel, Math.max(4, charProgress * 9));
 
   return (
     <div
+      ref={trackRef}
       aria-hidden="true"
-      className="pointer-events-none absolute bottom-0 left-0 right-0 h-12 overflow-visible"
+      className="pointer-events-none absolute bottom-0 left-0 right-0 h-12 overflow-hidden"
     >
       <motion.div
         animate={{ x: offsetPx }}
