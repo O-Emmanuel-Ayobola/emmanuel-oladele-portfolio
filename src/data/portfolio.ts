@@ -113,7 +113,7 @@ export const PROFILE: ProfileData = {
   linkedin: 'https://www.linkedin.com/in/emmanuel-a-oladele/',
   github: 'https://github.com/O-Emmanuel-Ayobola',
   cvUrl: '/Emmanuel-Oladele-CV.pdf',
-  portraitImage: '/images/emmanuel-portrait.jpg',
+  portraitImage: '/images/emmanuel-editorial.jpg',
   credentialsLine:
     'MBA (MIS), Lincoln University (Expected Aug 2027) · BSc (Hons) First Class, Middlesex · AWS Cloud Practitioner',
   summary:

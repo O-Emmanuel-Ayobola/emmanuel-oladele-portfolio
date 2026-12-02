@@ -4,7 +4,9 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
+  Check,
   CheckCircle2,
+  Link2,
   Paperclip,
   X,
 } from 'lucide-react';
@@ -26,6 +28,19 @@ export function CaseStudyModal({
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const [readProgress, setReadProgress] = useState(0);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const handleCopyShareLink = async () => {
+    if (!project) return;
+    const shareUrl = `${window.location.origin}/work/${project.id}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      /* ignore clipboard refusal */
+    }
+  };
 
   useEffect(() => {
     if (!project) return;
@@ -126,7 +141,31 @@ export function CaseStudyModal({
                   </span>
                 </div>
 
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <button
+                    type="button"
+                    onClick={handleCopyShareLink}
+                    className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] border font-mono text-[11px] cursor-pointer transition-colors"
+                    style={{
+                      borderColor: 'var(--color-rule)',
+                      backgroundColor: 'var(--color-bg-soft)',
+                      color: linkCopied
+                        ? 'var(--color-green)'
+                        : 'var(--color-muted)',
+                    }}
+                  >
+                    {linkCopied ? (
+                      <>
+                        <Check className="w-3 h-3" />
+                        <span>Link copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Link2 className="w-3 h-3" />
+                        <span>Share /work/{project.id}</span>
+                      </>
+                    )}
+                  </button>
                   <button
                     ref={closeBtnRef}
                     type="button"
@@ -134,7 +173,7 @@ export function CaseStudyModal({
                     className="editorial-link font-mono-label cursor-pointer bg-transparent border-0"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Back to Desk</span>
+                    <span>Back</span>
                   </button>
                   <button
                     type="button"

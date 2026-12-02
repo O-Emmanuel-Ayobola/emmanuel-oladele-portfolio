@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, Check, Copy, FileText, Search, X } from 'lucide-react';
+import { ArrowRight, Check, Copy, Download, FileText, Search, X } from 'lucide-react';
 import { PROFILE, PROJECTS, type Project } from '../data/portfolio';
 import { CHAPTERS, type ChapterId } from './spatialConfig';
 
@@ -56,6 +56,17 @@ export function CommandPalette({
           onClose();
         },
       })),
+      {
+        id: 'action-download-cv',
+        group: 'Contact',
+        label: 'Download CV (PDF)',
+        hint: 'Emmanuel-Oladele-CV.pdf',
+        keywords: 'cv resume pdf download experience',
+        run: () => {
+          window.open(PROFILE.cvUrl, '_blank', 'noopener,noreferrer');
+          onClose();
+        },
+      },
       {
         id: 'action-copy-email',
         group: 'Contact',
@@ -217,7 +228,9 @@ export function CommandPalette({
                         }}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          {item.id === 'action-copy-email' ? (
+                          {item.id === 'action-download-cv' ? (
+                            <Download className="w-3.5 h-3.5 shrink-0" />
+                          ) : item.id === 'action-copy-email' ? (
                             copiedEmail ? (
                               <Check className="w-3.5 h-3.5 shrink-0 text-[#1e5638]" />
                             ) : (

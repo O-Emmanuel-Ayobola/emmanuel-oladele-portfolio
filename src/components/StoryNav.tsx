@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
-import { Command, Menu, Volume2, VolumeX, X } from 'lucide-react';
+import { Command, Download, Menu, Volume2, VolumeX, X } from 'lucide-react';
+import { PROFILE } from '../data/portfolio';
 import { CHAPTERS, type ChapterId } from './spatialConfig';
 import { soundEngine } from '../utils/soundEngine';
 
@@ -93,6 +94,15 @@ export const StoryNav = memo(function StoryNav({
 
           {/* Right Utility Controls */}
           <div className="flex items-center gap-2 shrink-0">
+            <a
+              href={PROFILE.cvUrl}
+              download="Emmanuel-Oladele-CV.pdf"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 h-8 rounded-[2px] bg-[#faf7f2] hover:bg-amber-50 text-[#171513] font-mono text-[11px] font-medium transition-colors"
+            >
+              <Download className="w-3 h-3" />
+              <span>CV</span>
+            </a>
+
             <button
               type="button"
               onClick={onToggleSound}

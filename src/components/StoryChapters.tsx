@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  Download,
   MapPin,
   Phone,
   Plus,
@@ -291,6 +292,14 @@ export function PrologueChapter({
                       })
                     }
                   />
+                  <a
+                    href={PROFILE.cvUrl}
+                    download="Emmanuel-Oladele-CV.pdf"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[2px] border border-stone-800 bg-[#171513] hover:bg-[#2d2017] text-[#faf7f2] font-mono text-[11px] font-medium transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download CV (PDF)</span>
+                  </a>
                 </motion.div>
               </div>
 
@@ -1300,6 +1309,15 @@ export function ContactChapter() {
                 >
                   <Phone className="w-3 h-3 text-stone-500" />
                   <span>{PROFILE.phone}</span>
+                </a>
+
+                <a
+                  href={PROFILE.cvUrl}
+                  download="Emmanuel-Oladele-CV.pdf"
+                  className="w-full py-2 px-3 rounded-[2px] bg-[#fffdf9] border border-stone-300 hover:border-stone-800 text-stone-800 flex items-center justify-center gap-2 text-[11px] transition-colors"
+                >
+                  <Download className="w-3 h-3 text-[#9a4a18]" />
+                  <span>Download CV (PDF)</span>
                 </a>
 
                 <div className="grid grid-cols-2 gap-2">

@@ -225,48 +225,61 @@ export function TypewriterDispatch({ compact = false }: TypewriterDispatchProps)
     }
 
     soundEngine.playCarriageBell();
+    setSubmitting(true);
+    setStatus('');
 
-    if (PROFILE.web3formsAccessKey) {
-      setSubmitting(true);
-      try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
+    try {
+      const endpoint = PROFILE.web3formsAccessKey
+        ? 'https://api.web3forms.com/submit'
+        : `https://formsubmit.co/ajax/${PROFILE.email}`;
+
+      const payload = PROFILE.web3formsAccessKey
+        ? {
             access_key: PROFILE.web3formsAccessKey,
+            subject: `Portfolio Inquiry from ${name.trim()}`,
             name: name.trim(),
             email: email.trim(),
             message: message.trim(),
-          }),
-        });
-        const data = await res.json();
-        if (res.ok && data.success) {
-          setStatus('Message sent. Thank you for reaching out.');
-          setName('');
-          setEmail('');
-          setMessage('');
-          setActiveField(null);
-        } else {
-          setStatus(`Could not send automatically — email ${PROFILE.email} directly.`);
-        }
-      } catch {
-        setStatus(`Network issue — email ${PROFILE.email} directly.`);
-      } finally {
-        setSubmitting(false);
-      }
-      return;
-    }
+          }
+        : {
+            _subject: `EmmanuelOladele.com Inquiry — ${name.trim()}`,
+            _template: 'table',
+            name: name.trim(),
+            email: email.trim(),
+            message: message.trim(),
+          };
 
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${name.trim()}`);
-    const body = encodeURIComponent(
-      `Hi Emmanuel,\n\n${message.trim()}\n\n— ${name.trim()} (${email.trim()})`
-    );
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
-    setStatus(`Opened your email draft to ${PROFILE.email}.`);
-    setActiveField(null);
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (res.ok && (data.success === true || data.success === 'true')) {
+        setStatus('Message delivered directly to Emmanuel. Thank you!');
+        setName('');
+        setEmail('');
+        setMessage('');
+        setActiveField(null);
+      } else {
+        throw new Error('Fallback to mailto');
+      }
+    } catch {
+      const subject = encodeURIComponent(
+        `Portfolio Inquiry from ${name.trim()}`
+      );
+      const body = encodeURIComponent(
+        `Hi Emmanuel,\n\n${message.trim()}\n\n— ${name.trim()} (${email.trim()})`
+      );
+      window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+      setStatus(`Opened your email draft to ${PROFILE.email}.`);
+      setActiveField(null);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const renderFieldLine = (

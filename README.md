@@ -1,6 +1,6 @@
 # Emmanuel Ayobola Oladele — Portfolio
 
-**Live Site:** [https://emmayobola.web.app](https://emmayobola.web.app)
+**Live Site:** [https://emmanueloladele.com](https://emmanueloladele.com) (also [https://emmayobola.web.app](https://emmayobola.web.app))
 
 > *"I turn messy business data into systems people can actually use."*
 

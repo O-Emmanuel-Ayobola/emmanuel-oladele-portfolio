@@ -1,11 +1,12 @@
 # Emmanuel Ayobola Oladele (Emmanuel A. Oladele)
 
-> Business Intelligence | Data & Systems Analyst | MBA Candidate (MIS) — Oakland, California.
-> "I turn complex operational data into systems businesses can actually use."
+> Business Intelligence · Data & Systems Analyst · MBA Candidate (MIS) — Oakland, California.
 
-- **Canonical Portfolio:** https://emmayobola.web.app/
+- **Canonical Portfolio:** https://emmanueloladele.com/
+- **CV (PDF):** https://emmanueloladele.com/Emmanuel-Oladele-CV.pdf
 - **Alternate Names:** Emmanuel A. Oladele, Emmanuel Oladele, Oladele Emmanuel Ayobola
 - **Email:** emmayobola@gmail.com
+- **Phone:** (678) 592-6766
 - **LinkedIn:** https://www.linkedin.com/in/emmanuel-a-oladele/
 - **GitHub:** https://github.com/O-Emmanuel-Ayobola
 - **Location:** Oakland, California, USA (Seeking BI, Data & Systems Analyst internship with intent to return to full-time MBA program)
@@ -21,14 +22,15 @@
 2. **Data Analyst — E.ON Next Energy Ltd. (Nottingham, UK, Sep 2022 – Sep 2024):** SQL/Python/Excel transaction & billing analysis, interactive Tableau & SAP BI executive dashboards, large-scale CRM migration reconciliation across thousands of customer accounts, debt pipeline optimization.
 3. **Visual Designer (Apprenticeship) — Gradprentice (London, UK, May 2022 – Sep 2022):** Figma/Miro prototypes, qualitative user research, usability testing, Agile developer handoffs.
 
-## Featured Projects
-- **E.ON Next BI & CRM Migration:** Enterprise SQL, Python, Tableau, SAP BI & CRM reconciliation.
-- **Enterprise BIS & User Sentiment Analysis (Jumia Case Study):** WEKA text mining & sentiment classification on unstructured reviews → Tableau executive dashboards.
-- **Client-Side Productivity & Web-Utility Platform (Omni Tool):** 25+ browser-based data transformation, formatting & encryption utilities powered by WebAssembly.
-- **Real Estate Management Solution & Property Radar:** Normalized 3NF ERD relational architecture, UCD research, BPMN flows & UAT validation.
+## Case Studies & Direct Routes
+- **E.ON Next BI & CRM Migration:** https://emmanueloladele.com/work/eon-next
+- **OmniTool (43+ Local-First WebAssembly Utilities — omnitool.suddstudio.com):** https://emmanueloladele.com/work/omni-tool
+- **Sudd Studio Client Platforms (suddstudio.com, Triple Chris Logistics, Swahili Spot, Damos Vet, Lightsome Academy):** https://emmanueloladele.com/work/sudd-studio
+- **Enterprise BIS & User Sentiment Analysis (Jumia — WEKA + Tableau):** https://emmanueloladele.com/work/jumia-bis
+- **Real Estate Management Solution & Property Radar (3NF ERD + UAT):** https://emmanueloladele.com/work/property-radar
 
 ## Core Skills
-- **Data Analytics & BI:** SQL, Python (Pandas, NumPy), Tableau, SAP BI / Business Objects, Advanced Excel (VBA, Power Query, Pivot Tables), WEKA, ETL Pipelines
-- **Business & Systems Analysis:** Requirements Gathering, Agile/Scrum, BPMN, Systems Architecture, Functional Specs, CRM Data Migration & Auditing, Gap Analysis, UCD
-- **Software & Web Architecture:** Relational DB Design, REST APIs, JavaScript, TypeScript, React, Next.js, Tailwind CSS, GCP, Firebase, Git/GitHub
-- **Tools & Frameworks:** Figma, Miro, SDLC, UAT, Jira/Scrum
+- **Data Analytics & BI:** SQL, Python (Pandas, NumPy), Tableau, SAP BI / Business Objects, Advanced Excel (VBA, Power Query), WEKA, ETL & Data Reconciliation
+- **Business & Systems Analysis:** Requirements Gathering, Agile/Scrum, BPMN Process Modeling, ERD & Relational Modeling, Functional Specs, CRM Data Migration & Auditing, Gap Analysis
+- **Software & Cloud Architecture:** TypeScript, JavaScript, React, Next.js, WebAssembly, REST APIs, Firebase, GCP, AWS, Git/GitHub
+- **Design & Delivery:** Figma, Miro, User Research, Usability Testing, SDLC, UAT Testing

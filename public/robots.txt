@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://emmayobola.web.app/sitemap.xml
+Sitemap: https://emmanueloladele.com/sitemap.xml
