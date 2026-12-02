@@ -60,10 +60,10 @@ export function CommandPalette({
       })),
       ...ZONE_LIST.map((zone) => ({
         id: `zone-${zone.id}`,
-        group: 'Desk Zones',
-        label: `Pan to ${zone.num}. ${zone.label}`,
-        hint: zone.hudTitle.split('//')[1]?.trim() || zone.label,
-        keywords: `${zone.label} ${zone.hudTitle} navigate pan jump`,
+        group: 'Desk Sheets',
+        label: `Go to ${zone.num} · ${zone.label}`,
+        hint: zone.summary,
+        keywords: `${zone.label} ${zone.summary} navigate jump`,
         run: () => {
           onNavigateZone(zone.id);
           onClose();
@@ -74,8 +74,8 @@ export function CommandPalette({
         group: 'View',
         label:
           viewMode === 'spatial'
-            ? 'Switch to Classic Vertical Scroll Mode'
-            : 'Switch to 4-Plane Spatial Walnut Desk',
+            ? 'Switch to Continuous Scroll View'
+            : 'Switch to Walnut Desk View',
         hint: 'Layout',
         keywords: 'spatial desk scroll layout mode view',
         run: () => {
@@ -199,8 +199,7 @@ export function CommandPalette({
           onClick={onClose}
           className="fixed inset-0 z-[110] flex items-start justify-center pt-[14vh] px-4"
           style={{
-            backgroundColor: 'rgba(10, 6, 4, 0.68)',
-            backdropFilter: 'blur(8px)',
+            backgroundColor: 'rgba(12, 8, 5, 0.78)',
           }}
         >
           <motion.div

@@ -113,13 +113,11 @@ export function Hero({ theme: _theme, deskTidy, resetKey }: HeroProps) {
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span style={{ color: 'var(--color-text)' }}>
-              FOLIO / NO. 2026
+              {PROFILE.title}
             </span>
-            <span style={{ color: 'var(--color-subtle)' }}>·</span>
-            <span>{PROFILE.title.toUpperCase()}</span>
           </div>
           <span style={{ color: 'var(--color-subtle)' }}>
-            {PROFILE.location.toUpperCase()}
+            {PROFILE.location}
           </span>
         </div>
 
@@ -307,23 +305,23 @@ export function Hero({ theme: _theme, deskTidy, resetKey }: HeroProps) {
 
               <StickyNote
                 tone="yellow"
-                rotation={2.4}
+                rotation={2.0}
                 fastener="tape"
-                tag="Status · 2026"
-                title="Open to new roles!"
+                tag="Availability"
+                title="Open to Internships"
                 deskTidy={deskTidy}
                 resetKey={resetKey}
                 className="w-full"
               >
                 <p className="m-0">
-                  Looking for <strong>{PROFILE.roleAvailability}</strong> teams
-                  where data &amp; engineering meet.
+                  Seeking <strong>{PROFILE.roleAvailability}</strong> in the Bay
+                  Area or remote.
                 </p>
                 <p
                   className="mt-2 font-mono text-[0.68rem]"
                   style={{ color: 'var(--sticky-muted)' }}
                 >
-                  ● Oakland, CA · Remote / Hybrid
+                  Oakland, CA · Expected MBA Aug 2027
                 </p>
               </StickyNote>
             </motion.div>
@@ -334,10 +332,10 @@ export function Hero({ theme: _theme, deskTidy, resetKey }: HeroProps) {
             >
               <StickyNote
                 tone="sage"
-                rotation={-2.2}
+                rotation={-1.8}
                 fastener="pin"
-                tag="Verified Impact"
-                title="Real numbers, not fluff"
+                tag="Credentials"
+                title="Education & Cloud"
                 deskTidy={deskTidy}
                 resetKey={resetKey}
                 className="w-full"
@@ -347,10 +345,10 @@ export function Hero({ theme: _theme, deskTidy, resetKey }: HeroProps) {
                     <strong>MBA (MIS)</strong> · Lincoln University (Aug 2027)
                   </li>
                   <li>
-                    <strong>1st Class BSc</strong> · Middlesex University
+                    <strong>First-Class BSc</strong> · Middlesex University
                   </li>
                   <li>
-                    <strong>AWS Certified</strong> · 25+ WASM Utilities
+                    <strong>AWS Certified</strong> · Cloud Practitioner
                   </li>
                 </ul>
               </StickyNote>
@@ -358,7 +356,7 @@ export function Hero({ theme: _theme, deskTidy, resetKey }: HeroProps) {
           </div>
         </div>
 
-        {/* Bottom Credentials & Canvas Legend */}
+        {/* Bottom Credentials Row */}
         <div
           className="mt-12 pt-5 border-t flex flex-wrap items-center justify-between gap-4 font-mono-label"
           style={{
@@ -367,16 +365,6 @@ export function Hero({ theme: _theme, deskTidy, resetKey }: HeroProps) {
           }}
         >
           <span>{PROFILE.credentialsLine}</span>
-          <span
-            className="hidden md:inline-flex items-center gap-2"
-            style={{ color: 'var(--color-subtle)' }}
-          >
-            <span
-              className="inline-block w-2 h-2 rounded-full"
-              style={{ backgroundColor: 'var(--color-green)' }}
-            />
-            <span>NOISE → SIGNAL · SCROLL FOR DEPTH · DRAG NOTES</span>
-          </span>
         </div>
       </div>
     </section>

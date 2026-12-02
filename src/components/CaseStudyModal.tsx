@@ -80,8 +80,7 @@ export function CaseStudyModal({
           onClick={onClose}
           className="fixed inset-0 z-[80] overflow-y-auto px-2 py-4 sm:px-6 sm:py-8"
           style={{
-            backgroundColor: 'rgba(18, 22, 28, 0.62)',
-            backdropFilter: 'blur(6px)',
+            backgroundColor: 'rgba(14, 10, 7, 0.78)',
           }}
         >
           {/* Unfolded Cotton-Paper Dossier Sheet Resting Over the Desk */}

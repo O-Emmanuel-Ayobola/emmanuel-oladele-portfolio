@@ -128,7 +128,6 @@ export default function App() {
         about: 'about',
         work: 'work',
         journey: 'about',
-        lab: 'work',
         contact: 'contact',
       };
       const el = document.getElementById(sectionMap[zone]);

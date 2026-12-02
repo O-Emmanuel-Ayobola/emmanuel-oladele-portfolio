@@ -20,7 +20,7 @@ interface AboutSectionProps {
 }
 
 const PULLQUOTE_WORDS =
-  '“Clean code means nothing if the underlying data is noisy. And actionable data is useless if the interface makes it unreadable.”'.split(
+  '“Good reporting starts with clean relational models, honest reconciliation, and interfaces teams do not have to fight.”'.split(
     ' '
   );
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Command, Compass, LayoutGrid, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { Command, Compass, LayoutGrid, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 
 interface HeaderProps {
@@ -60,25 +60,19 @@ export function Header({
   return (
     <header
       id="site-header"
-      className="sticky top-0 z-50 transition-all duration-300"
+      className="sticky top-0 z-50 transition-colors duration-200"
       style={{
-        backgroundColor: scrolled ? 'rgba(18, 11, 7, 0.9)' : 'rgba(18, 11, 7, 0.72)',
-        backdropFilter: 'blur(14px)',
-        WebkitBackdropFilter: 'blur(14px)',
-        borderBottom: '1px solid rgba(255, 224, 178, 0.14)',
+        backgroundColor: scrolled ? '#16100b' : 'rgba(22, 16, 11, 0.96)',
+        borderBottom: '1px solid rgba(216, 208, 194, 0.14)',
       }}
     >
       <div className="max-w-[1260px] mx-auto px-3 sm:px-7 xl:px-[4.25rem] flex items-center justify-between gap-2 sm:gap-4 py-3">
         <div className="flex items-center gap-3.5 shrink-0">
           <a
             href="#top"
-            className="font-display text-[1rem] sm:text-[1.125rem] tracking-[-0.02em] whitespace-nowrap transition-opacity hover:opacity-85 flex items-center gap-2 text-amber-50"
+            className="font-display text-[1rem] sm:text-[1.125rem] tracking-[-0.02em] whitespace-nowrap transition-opacity hover:opacity-85 flex items-center gap-2 text-[#faf7f2]"
             style={{ fontWeight: 480 }}
           >
-            <span className="relative inline-flex h-2 w-2 shrink-0" aria-hidden="true">
-              <span className="signal-dot-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-            </span>
             <span className="hidden sm:inline">{PROFILE.shortName}</span>
             <span className="sm:hidden">E. Oladele</span>
           </a>
@@ -159,13 +153,13 @@ export function Header({
             >
               {deskTidy ? (
                 <>
-                  <Sparkles className="w-3 h-3 text-emerald-400" />
-                  <span>Scatter</span>
+                  <RotateCcw className="w-3 h-3 text-stone-300" />
+                  <span>Reset</span>
                 </>
               ) : (
                 <>
-                  <LayoutGrid className="w-3 h-3 text-amber-300" />
-                  <span>Tidy</span>
+                  <LayoutGrid className="w-3 h-3 text-stone-300" />
+                  <span>Align</span>
                 </>
               )}
             </button>
