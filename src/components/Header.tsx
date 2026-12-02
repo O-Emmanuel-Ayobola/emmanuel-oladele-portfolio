@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
-import { Command, Compass, LayoutGrid, Sparkles } from 'lucide-react';
+import { Command, Compass, LayoutGrid, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 
 interface HeaderProps {
   activeSection: string;
   deskTidy: boolean;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
   onToggleDeskTidy: () => void;
   onSwitchToSpatial?: () => void;
   onOpenCommand: () => void;
@@ -20,6 +22,8 @@ const NAV_ITEMS = [
 export function Header({
   activeSection,
   deskTidy,
+  soundEnabled,
+  onToggleSound,
   onToggleDeskTidy,
   onSwitchToSpatial,
   onOpenCommand,
@@ -124,6 +128,19 @@ export function Header({
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2 pl-2 sm:pl-4 border-l border-white/15">
+            <button
+              type="button"
+              onClick={onToggleSound}
+              aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 text-amber-200 cursor-pointer transition-colors"
+            >
+              {soundEnabled ? (
+                <Volume2 className="w-3.5 h-3.5" />
+              ) : (
+                <VolumeX className="w-3.5 h-3.5 text-stone-500" />
+              )}
+            </button>
+
             {onSwitchToSpatial && (
               <button
                 type="button"

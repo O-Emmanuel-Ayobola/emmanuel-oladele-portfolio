@@ -14,8 +14,9 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import { PROFILE, type Project } from '../data/portfolio';
+import type { Project } from '../data/portfolio';
 import { StickyNote } from './StickyNote';
+import { StickyPopover, type StickyPopupData } from './StickyPopover';
 import {
   AboutZoneCard,
   ContactZoneCard,
@@ -25,6 +26,7 @@ import {
   WorkZoneCard,
 } from './DeskZones';
 import { SpatialHud } from './SpatialHud';
+import { soundEngine } from '../utils/soundEngine';
 import {
   WORLD_BOUNDS,
   ZONE_LIST,
@@ -34,9 +36,8 @@ import {
 
 interface SpatialDeskProps {
   introDone: boolean;
-  deskTidy: boolean;
-  resetKey: number;
-  onToggleDeskTidy: () => void;
+  soundEnabled: boolean;
+  onToggleSound: () => void;
   onSelectProject: (project: Project) => void;
   onSwitchToScroll: () => void;
   onOpenCommand: () => void;
@@ -46,9 +47,8 @@ interface SpatialDeskProps {
 
 export function SpatialDesk({
   introDone,
-  deskTidy,
-  resetKey,
-  onToggleDeskTidy,
+  soundEnabled,
+  onToggleSound,
   onSelectProject,
   onSwitchToScroll,
   onOpenCommand,
@@ -64,19 +64,17 @@ export function SpatialDesk({
   const [isOverview, setIsOverview] = useState(false);
   const [isDraggingDesk, setIsDraggingDesk] = useState(false);
   const [cameraReadout, setCameraReadout] = useState({ x: 0, y: 0 });
+  const [activeSticky, setActiveSticky] = useState<StickyPopupData | null>(null);
 
-  // Raw camera targets in world coordinates (0, 0 = Home center)
   const rawCamX = useMotionValue(0);
   const rawCamY = useMotionValue(0);
-  const rawZoom = useMotionValue(1.16); // Starts zoomed slightly in for dramatic intro drop
+  const rawZoom = useMotionValue(1.15);
 
-  // Normalized cursor (-0.5..+0.5) for subtle 3D overhead lens sway & live desk lamp
   const mouseNX = useMotionValue(0);
   const mouseNY = useMotionValue(0);
   const lampX = useMotionValue(50);
   const lampY = useMotionValue(45);
 
-  // Spring-damped camera physics
   const springConfig = { stiffness: 105, damping: 24, mass: 0.92 };
   const camX = useSpring(rawCamX, springConfig);
   const camY = useSpring(rawCamY, springConfig);
@@ -86,10 +84,9 @@ export function SpatialDesk({
   const smoothLampX = useSpring(lampX, { stiffness: 65, damping: 24 });
   const smoothLampY = useSpring(lampY, { stiffness: 65, damping: 24 });
 
-  // Compute responsive auto-fit zoom so nothing clips on 1280x720 or ultrawide
   const getFocusScale = useCallback(
     (w = viewport.w, h = viewport.h) =>
-      Math.min(1, (w - 84) / 1100, (h - 170) / 710),
+      Math.min(1, (w - 96) / 1080, (h - 170) / 700),
     [viewport.h, viewport.w]
   );
 
@@ -99,7 +96,6 @@ export function SpatialDesk({
     [viewport.h, viewport.w]
   );
 
-  // Resize listener
   useEffect(() => {
     const onResize = () => {
       setViewport({ w: window.innerWidth, h: window.innerHeight });
@@ -108,7 +104,6 @@ export function SpatialDesk({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Sync zoom when viewport resizes or intro finishes
   useEffect(() => {
     if (!introDone) return;
     if (isOverview) {
@@ -134,7 +129,6 @@ export function SpatialDesk({
     viewport.w,
   ]);
 
-  // Keep HUD coordinate readout synced cleanly
   useEffect(() => {
     const unsubX = camX.on('change', (x) =>
       setCameraReadout((prev) => ({ ...prev, x }))
@@ -150,6 +144,7 @@ export function SpatialDesk({
 
   const navigateToZone = useCallback(
     (zoneId: ZoneId) => {
+      soundEngine.playCameraPan();
       const z = ZONES[zoneId];
       setActiveZone(zoneId);
       setIsOverview(false);
@@ -161,6 +156,7 @@ export function SpatialDesk({
   );
 
   const toggleOverview = useCallback(() => {
+    soundEngine.playCameraPan();
     setIsOverview((prev) => {
       const next = !prev;
       if (next) {
@@ -177,7 +173,6 @@ export function SpatialDesk({
     });
   }, [activeZone, getFocusScale, getOverviewScale, rawCamX, rawCamY, rawZoom]);
 
-  // External navigation requests (e.g. from Command Palette)
   useEffect(() => {
     if (requestedZone) {
       navigateToZone(requestedZone);
@@ -185,10 +180,10 @@ export function SpatialDesk({
     }
   }, [navigateToZone, onClearRequestedZone, requestedZone]);
 
-  // Keyboard spatial navigation (Arrows, 1-6, O for Overview, H for Home)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
+        activeSticky ||
         e.metaKey ||
         e.ctrlKey ||
         e.altKey ||
@@ -223,9 +218,8 @@ export function SpatialDesk({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [navigateToZone, toggleOverview]);
+  }, [activeSticky, navigateToZone, toggleOverview]);
 
-  // Mouse drag-to-pan on empty walnut surface
   const dragOriginRef = useRef<{
     px: number;
     py: number;
@@ -284,9 +278,8 @@ export function SpatialDesk({
     dragOriginRef.current = null;
   };
 
-  // Smooth trackpad / mousewheel spatial panning across the walnut desk
   const handleWheel = (e: ReactWheelEvent<HTMLElement>) => {
-    if (e.ctrlKey || e.metaKey) return;
+    if (e.ctrlKey || e.metaKey || activeSticky) return;
     const z = Math.max(0.25, zoom.get());
     const nextX = Math.max(
       WORLD_BOUNDS.minX,
@@ -300,9 +293,6 @@ export function SpatialDesk({
     rawCamY.set(nextY);
   };
 
-  // ===========================================================================
-  // 4-PLANE PARALLAX GPU TRANSFORMS (Exact viewport-center matrix!)
-  // ===========================================================================
   const buildPlaneTransform = (depth: number, swayStrength: number) =>
     useTransform(
       [camX, camY, zoom, swayX, swayY],
@@ -315,16 +305,11 @@ export function SpatialDesk({
       }
     );
 
-  // Plane 0: Deep Walnut Wood & Carved Grid (0.72x speed — lags behind paper!)
   const plane0Transform = buildPlaneTransform(0.72, 10);
-  // Plane 1: Heavy Desk Props & Stacked Paper Underlays (0.91x speed)
   const plane1Transform = buildPlaneTransform(0.91, 18);
-  // Plane 2: Main Archival Cotton-Paper Dossiers (1.00x speed — locked center)
   const plane2Transform = buildPlaneTransform(1.0, 24);
-  // Plane 3: Foreground Draggable Sticky Notes & Floating Callouts (1.11x speed)
   const plane3Transform = buildPlaneTransform(1.11, 36);
 
-  // Dynamic Overhead Studio Desk Lamp Spotlight tracking cursor smoothly
   const lampBackground = useMotionTemplate`radial-gradient(circle 760px at ${smoothLampX}% ${smoothLampY}%, rgba(255, 226, 178, 0.13) 0%, rgba(168, 110, 56, 0.04) 38%, rgba(8, 5, 3, 0.72) 100%)`;
 
   return (
@@ -338,9 +323,7 @@ export function SpatialDesk({
       onPointerLeave={handlePointerUp}
       onWheel={handleWheel}
     >
-      {/* =====================================================================
-          PLANE 0 (DEPTH 0.72x): DEEP WALNUT WOOD GRAIN & CARVED ARCHITECT GRID
-         ===================================================================== */}
+      {/* PLANE 0 (0.72x): DEEP DARK WALNUT & CARVED GRID */}
       <motion.div
         aria-hidden="true"
         style={{ transform: plane0Transform, willChange: 'transform' }}
@@ -353,26 +336,15 @@ export function SpatialDesk({
             height: '5200px',
             transform: 'translate(-50%, -50%)',
           }}
-        >
-          {/* Desk Border Archival Spec Engravings */}
-          <div className="absolute top-[1100px] left-[1350px] font-mono text-xs tracking-[0.22em] text-amber-200/20">
-            ┌── SOLID DARK WALNUT STUDIO DESK // 4-PLANE PARALLAX RIG // EMMANUEL AYOBOLA OLADELE ──┐
-          </div>
-          <div className="absolute bottom-[1100px] right-[1350px] font-mono text-xs tracking-[0.22em] text-amber-200/20">
-            └── EMMAYOBOLA.WEB.APP // OAKLAND, CA // 35MM OVERHEAD LENS ──┘
-          </div>
-        </div>
+        />
       </motion.div>
 
-      {/* =====================================================================
-          PLANE 1 (DEPTH 0.91x): DESK PROPS & STACKED PAPER UNDERLAYS
-         ===================================================================== */}
+      {/* PLANE 1 (0.91x): DESK PROPS & STACKED PAPER UNDERLAYS */}
       <motion.div
         aria-hidden="true"
         style={{ transform: plane1Transform, willChange: 'transform' }}
         className="pointer-events-none absolute top-0 left-0 origin-top-left"
       >
-        {/* Brass Stylus Pen resting on walnut between Home and Work */}
         <div
           className="absolute w-72 h-3.5 rounded-full shadow-2xl opacity-90"
           style={{
@@ -383,8 +355,6 @@ export function SpatialDesk({
               'linear-gradient(90deg, #e7e5e4 0%, #e7e5e4 10%, #b47d38 11%, #e4b668 52%, #6d471d 100%)',
           }}
         />
-
-        {/* Brass-Inlaid Architect's Scale Ruler north-east of Center */}
         <div
           className="absolute w-96 h-8 rounded-[2px] border border-amber-500/35 shadow-2xl flex items-center justify-between px-3 font-mono text-[9px] text-amber-300/65"
           style={{
@@ -402,14 +372,11 @@ export function SpatialDesk({
           <span>25</span>
           <span>30 CM</span>
         </div>
-
-        {/* Espresso Cup Ring Stain on Walnut near About */}
         <div
           className="absolute w-28 h-28 rounded-full border-2 border-amber-900/45 opacity-50 blur-[0.5px]"
           style={{ left: '-760px', top: '340px' }}
         />
 
-        {/* Subtle Stacked Second Paper Sheets Peeking Under Each Zone (Depth-Compensated at 0.91x) */}
         {ZONE_LIST.map((zone) => (
           <div
             key={`underlay-${zone.id}`}
@@ -419,20 +386,17 @@ export function SpatialDesk({
               top: `${zone.y * 0.91 - zone.height / 2 + 14}px`,
               width: `${zone.width}px`,
               height: `${zone.height}px`,
-              transform: `rotate(${zone.x < 0 ? '-1.6deg' : '1.4deg'})`,
+              transform: `rotate(${zone.x < 0 ? '-1.4deg' : '1.3deg'})`,
             }}
           />
         ))}
       </motion.div>
 
-      {/* =====================================================================
-          PLANE 2 (DEPTH 1.00x): MAIN ARCHIVAL COTTON-PAPER DOSSIERS
-         ===================================================================== */}
+      {/* PLANE 2 (1.00x): CALM, DECLUTTERED COTTON-PAPER DOSSIERS */}
       <motion.div
         style={{ transform: plane2Transform, willChange: 'transform' }}
         className="absolute top-0 left-0 origin-top-left z-10"
       >
-        {/* ZONE 01: HOME (0, 0) */}
         <div
           onClick={() => isOverview && navigateToZone('home')}
           className={`absolute -translate-x-1/2 -translate-y-1/2 ${
@@ -443,10 +407,10 @@ export function SpatialDesk({
           <HomeZoneCard
             onNavigate={navigateToZone}
             onSelectProject={onSelectProject}
+            onOpenSticky={setActiveSticky}
           />
         </div>
 
-        {/* ZONE 02: ABOUT (-1280, 0) */}
         <div
           onClick={() => isOverview && navigateToZone('about')}
           className={`absolute -translate-x-1/2 -translate-y-1/2 ${
@@ -457,10 +421,10 @@ export function SpatialDesk({
           <AboutZoneCard
             onNavigate={navigateToZone}
             onSelectProject={onSelectProject}
+            onOpenSticky={setActiveSticky}
           />
         </div>
 
-        {/* ZONE 03: SELECTED WORK (+1320, 0) */}
         <div
           onClick={() => isOverview && navigateToZone('work')}
           className={`absolute -translate-x-1/2 -translate-y-1/2 ${
@@ -471,10 +435,10 @@ export function SpatialDesk({
           <WorkZoneCard
             onNavigate={navigateToZone}
             onSelectProject={onSelectProject}
+            onOpenSticky={setActiveSticky}
           />
         </div>
 
-        {/* ZONE 04: JOURNEY (0, -900) */}
         <div
           onClick={() => isOverview && navigateToZone('journey')}
           className={`absolute -translate-x-1/2 -translate-y-1/2 ${
@@ -485,10 +449,10 @@ export function SpatialDesk({
           <JourneyZoneCard
             onNavigate={navigateToZone}
             onSelectProject={onSelectProject}
+            onOpenSticky={setActiveSticky}
           />
         </div>
 
-        {/* ZONE 05: INTERACTIVE LAB & STACK (0, +900) */}
         <div
           onClick={() => isOverview && navigateToZone('lab')}
           className={`absolute -translate-x-1/2 -translate-y-1/2 ${
@@ -499,10 +463,10 @@ export function SpatialDesk({
           <LabZoneCard
             onNavigate={navigateToZone}
             onSelectProject={onSelectProject}
+            onOpenSticky={setActiveSticky}
           />
         </div>
 
-        {/* ZONE 06: CONTACT (+1320, +900) */}
         <div
           onClick={() => isOverview && navigateToZone('contact')}
           className={`absolute -translate-x-1/2 -translate-y-1/2 ${
@@ -513,149 +477,68 @@ export function SpatialDesk({
           <ContactZoneCard
             onNavigate={navigateToZone}
             onSelectProject={onSelectProject}
+            onOpenSticky={setActiveSticky}
           />
         </div>
       </motion.div>
 
-      {/* =====================================================================
-          PLANE 3 (DEPTH 1.11x): FOREGROUND DRAGGABLE STICKY NOTES & CALLOUTS
-          Float physically ABOVE the dossiers and glide faster on camera pan!
-         ===================================================================== */}
+      {/* PLANE 3 (1.11x): ONE SIGNATURE DRAGGABLE GUIDE NOTE (ZERO CLUTTER!) */}
       <motion.div
         style={{ transform: plane3Transform, willChange: 'transform' }}
         className="pointer-events-none absolute top-0 left-0 origin-top-left z-20"
       >
-        {/* Butter-Yellow Sticky Note — Top-Right Margin of Home (clear of top HUD) */}
         <div
           data-sticky-note="true"
-          className="pointer-events-auto absolute w-56"
-          style={{ left: '410px', top: '-320px' }}
+          className="pointer-events-auto absolute w-52"
+          style={{ left: '430px', top: '-295px' }}
         >
           <StickyNote
             tone="yellow"
             rotation={3.2}
             fastener="tape"
-            tag="Drag Me · 2026"
-            title="Open to new roles!"
-            deskTidy={deskTidy}
-            resetKey={resetKey}
+            tag="Studio Guide"
+            title="Explore the desk"
+            deskTidy={false}
+            resetKey={0}
           >
-            <p className="m-0">
-              <strong>{PROFILE.roleAvailability}</strong> — drag the dark wood
-              to explore all 6 zones, or hit <strong>O</strong> for Overview!
-            </p>
-          </StickyNote>
-        </div>
-
-        {/* Sage-Mint Sticky Note — Top-Left Margin of Home (clear of email & radar) */}
-        <div
-          data-sticky-note="true"
-          className="pointer-events-auto absolute w-52"
-          style={{ left: '-620px', top: '-325px' }}
-        >
-          <StickyNote
-            tone="sage"
-            rotation={-3.5}
-            fastener="pin"
-            tag="Verified Proof"
-            title="Real outcomes"
-            deskTidy={deskTidy}
-            resetKey={resetKey}
-          >
-            <p className="m-0">
-              <strong>-10%</strong> customer bills &amp; <strong>+15%</strong>{' '}
-              debt recovery @ E.ON Next.
-            </p>
-          </StickyNote>
-        </div>
-
-        {/* Sky-Blue Sticky Note — Beside About Zone (depth 1.11x compensated) */}
-        <div
-          data-sticky-note="true"
-          className="pointer-events-auto absolute w-56"
-          style={{ left: '-1920px', top: '210px' }}
-        >
-          <StickyNote
-            tone="sky"
-            rotation={-2.6}
-            fastener="pin"
-            tag="How I Work"
-            title="Systems first."
-            deskTidy={deskTidy}
-            resetKey={resetKey}
-          >
-            <p className="m-0">
-              Model the business data cleanly before touching the interface.
-            </p>
-          </StickyNote>
-        </div>
-
-        {/* Cobalt Blueprint Note — Top-Right of Work Zone (depth 1.11x compensated) */}
-        <div
-          data-sticky-note="true"
-          className="pointer-events-auto absolute w-60"
-          style={{ left: '1785px', top: '-375px' }}
-        >
-          <div className="relative p-4 rounded-[2px] bg-[#0f2447] text-blue-100 border border-blue-400/35 shadow-2xl rotate-[4deg] font-mono text-[10.5px]">
-            <span
-              aria-hidden="true"
-              className="washi-tape pointer-events-none absolute -top-2.5 left-12 w-16 h-4"
-            />
-            <div className="text-blue-300 font-bold mb-1">
-              ARCHITECTURAL NOTE
-            </div>
-            <p className="m-0 leading-relaxed text-blue-100/90">
-              Every project card unfolds into a live interactive walkthrough—BI
-              charts, SQL pipelines, Firestore sync &amp; ER schemas.
-            </p>
-          </div>
-        </div>
-
-        {/* Warm Coral Sticky Note — Beside Contact Zone (depth 1.11x compensated) */}
-        <div
-          data-sticky-note="true"
-          className="pointer-events-auto absolute w-56"
-          style={{ left: '1815px', top: '1165px' }}
-        >
-          <StickyNote
-            tone="coral"
-            rotation={2.8}
-            fastener="tape"
-            tag="Quick Note"
-            title="Say hello!"
-            deskTidy={deskTidy}
-            resetKey={resetKey}
-          >
-            <p className="m-0">
-              Grab <strong>{PROFILE.email}</strong> or send a memo directly from
-              this desk.
+            <p className="m-0 text-xs">
+              Drag the dark wood, click any <strong>+</strong> note for details,
+              or press <strong>O</strong> for Overview.
             </p>
           </StickyNote>
         </div>
       </motion.div>
 
-      {/* =====================================================================
-          DYNAMIC OVERHEAD DESK LAMP SPOTLIGHT & STUDIO VIGNETTE
-         ===================================================================== */}
+      {/* DYNAMIC OVERHEAD DESK LAMP SPOTLIGHT */}
       <motion.div
         aria-hidden="true"
         style={{ background: lampBackground }}
         className="pointer-events-none fixed inset-0 z-30"
       />
 
-      {/* =====================================================================
-          CINEMATIC STUDIO HUD (TOP BAR, LIVE RADAR MINI-MAP, BOTTOM DOCK)
-         ===================================================================== */}
+      {/* STUDIO HUD */}
       <SpatialHud
         activeZone={activeZone}
         isOverview={isOverview}
         cameraReadout={cameraReadout}
-        deskTidy={deskTidy}
+        soundEnabled={soundEnabled}
+        onToggleSound={onToggleSound}
         onNavigate={navigateToZone}
         onToggleOverview={toggleOverview}
-        onToggleDeskTidy={onToggleDeskTidy}
-        onSwitchToScroll={onSwitchToScroll}
-        onOpenCommand={onOpenCommand}
+        onSwitchToScroll={() => {
+          soundEngine.playClick();
+          onSwitchToScroll();
+        }}
+        onOpenCommand={() => {
+          soundEngine.playClick();
+          onOpenCommand();
+        }}
+      />
+
+      {/* ON-DEMAND 3D PEEL-AND-LAND STICKY NOTE POPOVER */}
+      <StickyPopover
+        note={activeSticky}
+        onClose={() => setActiveSticky(null)}
       />
     </div>
   );

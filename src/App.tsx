@@ -25,6 +25,7 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { CommandPalette } from './components/CommandPalette';
+import { soundEngine } from './utils/soundEngine';
 import type { ZoneId } from './components/spatialConfig';
 
 const SECTION_IDS = ['top', 'work', 'about', 'contact'] as const;
@@ -54,6 +55,13 @@ export default function App() {
 
   const [deskTidy, setDeskTidy] = useState(false);
   const [resetKey, setResetKey] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(() =>
+    soundEngine.isEnabled()
+  );
+
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabled(soundEngine.toggle());
+  }, []);
 
   const effectiveMode: 'spatial' | 'scroll' = isDesktopWidth
     ? viewMode
@@ -181,9 +189,8 @@ export default function App() {
       {effectiveMode === 'spatial' ? (
         <SpatialDesk
           introDone={introDone}
-          deskTidy={deskTidy}
-          resetKey={resetKey}
-          onToggleDeskTidy={handleToggleDeskTidy}
+          soundEnabled={soundEnabled}
+          onToggleSound={handleToggleSound}
           onSelectProject={handleOpenProject}
           onSwitchToScroll={() => setViewMode('scroll')}
           onOpenCommand={() => setCommandOpen(true)}
@@ -204,6 +211,8 @@ export default function App() {
           <Header
             activeSection={activeSection}
             deskTidy={deskTidy}
+            soundEnabled={soundEnabled}
+            onToggleSound={handleToggleSound}
             onToggleDeskTidy={handleToggleDeskTidy}
             onSwitchToSpatial={
               isDesktopWidth ? () => setViewMode('spatial') : undefined
