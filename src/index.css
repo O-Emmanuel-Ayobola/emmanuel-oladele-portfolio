@@ -78,6 +78,7 @@ html {
   background-color: var(--walnut-950);
   color: var(--color-text);
   overflow-x: clip;
+  scroll-behavior: smooth;
 }
 
 body {

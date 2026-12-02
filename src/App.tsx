@@ -1,26 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
-import {
-  PROJECTS,
-  type Project,
-  type SkillCategoryId,
-} from './data/portfolio';
-import { useSmoothScroll } from './hooks/useSmoothScroll';
+import { PROJECTS, type Project } from './data/portfolio';
 import { DeskPreloader } from './components/DeskPreloader';
-import { Header } from './components/Header';
-import { DeskTabs } from './components/DeskTabs';
-import { Hero } from './components/Hero';
-import { ImpactStrip } from './components/ImpactStrip';
-import { SelectedWork } from './components/SelectedWork';
-import { AboutSection } from './components/AboutSection';
-import { ContactSection } from './components/ContactSection';
-import { Footer } from './components/Footer';
+import { StoryExperience } from './components/StoryExperience';
 import { soundEngine } from './utils/soundEngine';
-import type { ZoneId } from './components/spatialConfig';
+import type { ChapterId } from './components/spatialConfig';
 
-// Lazy-loaded chunks keep initial JS lean and fast
-const SpatialDesk = lazy(() =>
-  import('./components/SpatialDesk').then((m) => ({ default: m.SpatialDesk }))
-);
+// Lazy-loaded overlays keep initial JS fast and lean
 const CaseStudyModal = lazy(() =>
   import('./components/CaseStudyModal').then((m) => ({
     default: m.CaseStudyModal,
@@ -32,31 +17,13 @@ const CommandPalette = lazy(() =>
   }))
 );
 
-const SECTION_IDS = ['top', 'work', 'about', 'contact'] as const;
-
 export default function App() {
-  const [introDone, setIntroDone] = useState(false);
-
-  const [viewMode, setViewMode] = useState<'spatial' | 'scroll'>(() => {
-    if (typeof window === 'undefined') return 'spatial';
-    const param = new URLSearchParams(window.location.search).get('mode');
-    if (param === 'scroll') return 'scroll';
-    if (param === 'spatial') return 'spatial';
-    return window.innerWidth >= 960 ? 'spatial' : 'scroll';
-  });
-
-  const [isDesktopWidth, setIsDesktopWidth] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 960 : true
-  );
-  const [activeSection, setActiveSection] = useState<string>('top');
+  const [_introDone, setIntroDone] = useState(false);
   const [activeProject, setActiveProject] = useState<Project | null>(null);
-  const [activeSkillCategory, setActiveSkillCategory] =
-    useState<SkillCategoryId | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [requestedZone, setRequestedZone] = useState<ZoneId | null>(null);
-
-  const [deskTidy, setDeskTidy] = useState(false);
-  const [resetKey, setResetKey] = useState(0);
+  const [requestedChapter, setRequestedChapter] = useState<ChapterId | null>(
+    null
+  );
   const [soundEnabled, setSoundEnabled] = useState(() =>
     soundEngine.isEnabled()
   );
@@ -64,28 +31,6 @@ export default function App() {
   const handleToggleSound = useCallback(() => {
     setSoundEnabled(soundEngine.toggle());
   }, []);
-
-  const effectiveMode: 'spatial' | 'scroll' = isDesktopWidth
-    ? viewMode
-    : 'scroll';
-
-  useSmoothScroll(
-    effectiveMode === 'spatial' || Boolean(activeProject) || commandOpen
-  );
-
-  useEffect(() => {
-    const onResize = () => {
-      setIsDesktopWidth(window.innerWidth >= 960);
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
-
-  const handleToggleDeskTidy = () => {
-    soundEngine.playClick();
-    setDeskTidy((prev) => !prev);
-    setResetKey((k) => k + 1);
-  };
 
   const syncHashToProject = useCallback(() => {
     const hash = window.location.hash;
@@ -117,48 +62,6 @@ export default function App() {
     }
   }, []);
 
-  const handleNavigateZone = useCallback(
-    (zone: ZoneId) => {
-      if (effectiveMode === 'spatial') {
-        setRequestedZone(zone);
-        return;
-      }
-      const sectionMap: Record<ZoneId, string> = {
-        home: 'top',
-        about: 'about',
-        work: 'work',
-        journey: 'about',
-        contact: 'contact',
-      };
-      const el = document.getElementById(sectionMap[zone]);
-      el?.scrollIntoView({ behavior: 'smooth' });
-    },
-    [effectiveMode]
-  );
-
-  useEffect(() => {
-    if (effectiveMode !== 'spatial') {
-      const onScroll = () => {
-        const marker = window.scrollY + window.innerHeight * 0.36;
-        let current = 'top';
-        for (const id of SECTION_IDS) {
-          const el = document.getElementById(id);
-          if (el && el.offsetTop <= marker) {
-            current = id;
-          }
-        }
-        setActiveSection(current);
-      };
-      onScroll();
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll, { passive: true });
-      return () => {
-        window.removeEventListener('scroll', onScroll);
-        window.removeEventListener('resize', onScroll);
-      };
-    }
-  }, [effectiveMode]);
-
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -174,81 +77,14 @@ export default function App() {
     <>
       <DeskPreloader onComplete={() => setIntroDone(true)} />
 
-      {effectiveMode === 'spatial' ? (
-        <Suspense
-          fallback={<div className="fixed inset-0 walnut-surface" />}
-        >
-          <SpatialDesk
-            introDone={introDone}
-            soundEnabled={soundEnabled}
-            onToggleSound={handleToggleSound}
-            onSelectProject={handleOpenProject}
-            onSwitchToScroll={() => setViewMode('scroll')}
-            onOpenCommand={() => setCommandOpen(true)}
-            requestedZone={requestedZone}
-            onClearRequestedZone={() => setRequestedZone(null)}
-          />
-        </Suspense>
-      ) : (
-        <div className="walnut-surface min-h-screen relative">
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:font-mono-label bg-stone-900 text-amber-50"
-          >
-            Skip to main content
-          </a>
-
-          <Header
-            activeSection={activeSection}
-            deskTidy={deskTidy}
-            soundEnabled={soundEnabled}
-            onToggleSound={handleToggleSound}
-            onToggleDeskTidy={handleToggleDeskTidy}
-            onSwitchToSpatial={
-              isDesktopWidth ? () => setViewMode('spatial') : undefined
-            }
-            onOpenCommand={() => setCommandOpen(true)}
-          />
-
-          <DeskTabs activeSection={activeSection} />
-
-          <div className="relative z-10 max-w-[1220px] mx-auto px-2.5 sm:px-7 xl:px-14 pt-4 pb-16">
-            <div className="relative">
-              <div
-                className="paper-sheet-underlay hidden sm:block -rotate-[0.45deg]"
-                aria-hidden="true"
-              />
-
-              <div className="paper-sheet relative z-10">
-                <div
-                  className="paper-margin-rule hidden lg:block"
-                  aria-hidden="true"
-                />
-
-                <main id="main-content" tabIndex={-1}>
-                  <Hero theme="light" deskTidy={deskTidy} resetKey={resetKey} />
-                  <ImpactStrip />
-                  <SelectedWork
-                    activeSkillCategory={activeSkillCategory}
-                    onClearSkillFilter={() => setActiveSkillCategory(null)}
-                    onSelectProject={handleOpenProject}
-                    deskTidy={deskTidy}
-                  />
-                  <AboutSection
-                    activeSkillCategory={activeSkillCategory}
-                    onSelectSkillCategory={setActiveSkillCategory}
-                    deskTidy={deskTidy}
-                    resetKey={resetKey}
-                  />
-                  <ContactSection deskTidy={deskTidy} resetKey={resetKey} />
-                </main>
-
-                <Footer onOpenCommand={() => setCommandOpen(true)} />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <StoryExperience
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
+        onSelectProject={handleOpenProject}
+        onOpenCommand={() => setCommandOpen(true)}
+        requestedChapter={requestedChapter}
+        onClearRequestedChapter={() => setRequestedChapter(null)}
+      />
 
       <Suspense fallback={null}>
         {activeProject && (
@@ -265,11 +101,7 @@ export default function App() {
           <CommandPalette
             open={commandOpen}
             onClose={() => setCommandOpen(false)}
-            viewMode={effectiveMode}
-            onToggleViewMode={() =>
-              setViewMode((m) => (m === 'spatial' ? 'scroll' : 'spatial'))
-            }
-            onNavigateZone={handleNavigateZone}
+            onNavigateChapter={(id) => setRequestedChapter(id)}
             onSelectProject={handleOpenProject}
           />
         )}

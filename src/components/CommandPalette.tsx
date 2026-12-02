@@ -1,24 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import {
-  ArrowRight,
-  Check,
-  Compass,
-  Copy,
-  FileText,
-  ScrollText,
-  Search,
-  X,
-} from 'lucide-react';
+import { ArrowRight, Check, Copy, FileText, Search, X } from 'lucide-react';
 import { PROFILE, PROJECTS, type Project } from '../data/portfolio';
-import { ZONE_LIST, type ZoneId } from './spatialConfig';
+import { CHAPTERS, type ChapterId } from './spatialConfig';
 
 interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
-  viewMode: 'spatial' | 'scroll';
-  onToggleViewMode: () => void;
-  onNavigateZone: (zone: ZoneId) => void;
+  onNavigateChapter: (chapter: ChapterId) => void;
   onSelectProject: (project: Project) => void;
 }
 
@@ -34,9 +23,7 @@ interface CommandAction {
 export function CommandPalette({
   open,
   onClose,
-  viewMode,
-  onToggleViewMode,
-  onNavigateZone,
+  onNavigateChapter,
   onSelectProject,
 }: CommandPaletteProps) {
   const prefersReduced = useReducedMotion();
@@ -47,6 +34,17 @@ export function CommandPalette({
 
   const actions: CommandAction[] = useMemo(
     () => [
+      ...CHAPTERS.map((ch) => ({
+        id: `chapter-${ch.id}`,
+        group: 'Chapters',
+        label: `${ch.roman}. ${ch.label}`,
+        hint: `${ch.era} · ${ch.location}`,
+        keywords: `${ch.label} ${ch.summary} ${ch.location} chapter`,
+        run: () => {
+          onNavigateChapter(ch.id);
+          onClose();
+        },
+      })),
       ...PROJECTS.map((project) => ({
         id: `project-${project.id}`,
         group: 'Case Studies',
@@ -58,34 +56,9 @@ export function CommandPalette({
           onClose();
         },
       })),
-      ...ZONE_LIST.map((zone) => ({
-        id: `zone-${zone.id}`,
-        group: 'Desk Sheets',
-        label: `Go to ${zone.num} · ${zone.label}`,
-        hint: zone.summary,
-        keywords: `${zone.label} ${zone.summary} navigate jump`,
-        run: () => {
-          onNavigateZone(zone.id);
-          onClose();
-        },
-      })),
-      {
-        id: 'action-viewmode',
-        group: 'View',
-        label:
-          viewMode === 'spatial'
-            ? 'Switch to Continuous Scroll View'
-            : 'Switch to Walnut Desk View',
-        hint: 'Layout',
-        keywords: 'spatial desk scroll layout mode view',
-        run: () => {
-          onToggleViewMode();
-          onClose();
-        },
-      },
       {
         id: 'action-copy-email',
-        group: 'Actions',
+        group: 'Contact',
         label: copiedEmail
           ? 'Email copied to clipboard'
           : `Copy ${PROFILE.email}`,
@@ -98,7 +71,7 @@ export function CommandPalette({
             window.setTimeout(() => {
               setCopiedEmail(false);
               onClose();
-            }, 700);
+            }, 650);
           } catch {
             onClose();
           }
@@ -127,14 +100,7 @@ export function CommandPalette({
         },
       },
     ],
-    [
-      copiedEmail,
-      onClose,
-      onNavigateZone,
-      onSelectProject,
-      onToggleViewMode,
-      viewMode,
-    ]
+    [copiedEmail, onClose, onNavigateChapter, onSelectProject]
   );
 
   const filtered = useMemo(() => {
@@ -191,16 +157,14 @@ export function CommandPalette({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Quick command palette"
+          aria-label="Quick navigation menu"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
+          transition={{ duration: 0.16 }}
           onClick={onClose}
           className="fixed inset-0 z-[110] flex items-start justify-center pt-[14vh] px-4"
-          style={{
-            backgroundColor: 'rgba(12, 8, 5, 0.78)',
-          }}
+          style={{ backgroundColor: 'rgba(12, 8, 5, 0.78)' }}
         >
           <motion.div
             initial={prefersReduced ? false : { opacity: 0, scale: 0.97, y: -8 }}
@@ -208,9 +172,9 @@ export function CommandPalette({
             exit={
               prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: -6 }
             }
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-[4px] border border-amber-200/20 overflow-hidden shadow-2xl bg-[#faf7f0] text-stone-900"
+            className="w-full max-w-xl rounded-[3px] border border-stone-600/40 overflow-hidden shadow-2xl bg-[#faf7f2] text-stone-900"
           >
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-stone-200">
               <Search className="w-4 h-4 shrink-0 text-stone-500" />
@@ -219,7 +183,7 @@ export function CommandPalette({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Jump to desk zone, case study, or action..."
+                placeholder="Jump to chapter, case study, or contact..."
                 className="w-full bg-transparent border-0 focus:outline-none text-[0.95rem] text-stone-900"
               />
               <button
@@ -234,8 +198,8 @@ export function CommandPalette({
 
             <ul className="max-h-[340px] overflow-y-auto list-none m-0 p-2 space-y-0.5">
               {filtered.length === 0 ? (
-                <li className="px-3 py-8 text-center font-mono-label text-stone-500">
-                  No matching commands.
+                <li className="px-3 py-8 text-center font-mono text-xs text-stone-500">
+                  No matching items.
                 </li>
               ) : (
                 filtered.map((item, idx) => {
@@ -248,22 +212,14 @@ export function CommandPalette({
                         onClick={item.run}
                         className="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-[2px] text-left cursor-pointer border-0 transition-colors"
                         style={{
-                          backgroundColor: isActive
-                            ? 'rgba(29, 78, 216, 0.1)'
-                            : 'transparent',
-                          color: isActive ? '#1d4ed8' : '#151c26',
+                          backgroundColor: isActive ? '#efe8dc' : 'transparent',
+                          color: isActive ? '#9a4a18' : '#171513',
                         }}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          {item.id === 'action-viewmode' ? (
-                            viewMode === 'spatial' ? (
-                              <ScrollText className="w-3.5 h-3.5 shrink-0" />
-                            ) : (
-                              <Compass className="w-3.5 h-3.5 shrink-0" />
-                            )
-                          ) : item.id === 'action-copy-email' ? (
+                          {item.id === 'action-copy-email' ? (
                             copiedEmail ? (
-                              <Check className="w-3.5 h-3.5 shrink-0 text-emerald-700" />
+                              <Check className="w-3.5 h-3.5 shrink-0 text-[#1e5638]" />
                             ) : (
                               <Copy className="w-3.5 h-3.5 shrink-0" />
                             )
@@ -289,8 +245,8 @@ export function CommandPalette({
               )}
             </ul>
 
-            <div className="px-4 py-2.5 border-t border-stone-200 bg-[#f2ece0] flex items-center justify-between font-mono text-[10px] text-stone-500">
-              <span>↑↓ Navigate · ↵ Select</span>
+            <div className="px-4 py-2.5 border-t border-stone-200 bg-[#f2ede4] flex items-center justify-between font-mono text-[10px] text-stone-500">
+              <span>↑↓ Navigate · ↵ Jump</span>
               <span>ESC Close</span>
             </div>
           </motion.div>

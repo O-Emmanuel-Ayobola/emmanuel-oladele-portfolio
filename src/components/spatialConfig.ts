@@ -1,83 +1,78 @@
-export type ZoneId = 'home' | 'work' | 'journey' | 'about' | 'contact';
+export type ChapterId =
+  | 'prologue'
+  | 'foundations'
+  | 'enterprise'
+  | 'craft'
+  | 'toolkit'
+  | 'contact';
 
-export interface ZoneConfig {
-  id: ZoneId;
+export interface ChapterConfig {
+  id: ChapterId;
+  roman: string;
   num: string;
   label: string;
-  hudTitle: string;
-  /** Logical 2D desk grid coordinates used for directional GPU glide & parallax */
-  gridX: number;
-  gridY: number;
+  era: string;
+  location: string;
   summary: string;
-  shortcut: string;
 }
 
-/**
- * 5 Focused Editorial Sheets laid out cleanly on the walnut desk:
- *
- *               [03 Experience] (0, -1)
- *                       |
- *  [04 About] (-1, 0) - [01 Home] (0, 0) - [02 Work] (1, 0)
- *                                              |
- *                                        [05 Contact] (1, 1)
- */
-export const ZONES: Record<ZoneId, ZoneConfig> = {
-  home: {
-    id: 'home',
+export const CHAPTERS: ChapterConfig[] = [
+  {
+    id: 'prologue',
+    roman: 'I',
     num: '01',
-    label: 'Overview',
-    hudTitle: '01 · Overview',
-    gridX: 0,
-    gridY: 0,
+    label: 'Prologue',
+    era: 'Present',
+    location: 'Oakland, CA',
     summary: 'Introduction, credentials & quick notes',
-    shortcut: '1',
   },
-  work: {
-    id: 'work',
+  {
+    id: 'foundations',
+    roman: 'II',
     num: '02',
-    label: 'Work',
-    hudTitle: '02 · Selected Work',
-    gridX: 1,
-    gridY: 0,
-    summary: 'E.ON Next, Jumia BIS, Omni Tool & Property Radar',
-    shortcut: '2',
+    label: 'Foundations',
+    era: '2021 – 2022',
+    location: 'London, UK',
+    summary: 'Aptech, Middlesex First-Class BSc & Gradprentice',
   },
-  journey: {
-    id: 'journey',
+  {
+    id: 'enterprise',
+    roman: 'III',
     num: '03',
-    label: 'Experience',
-    hudTitle: '03 · Experience',
-    gridX: 0,
-    gridY: -1,
-    summary: 'Sudd Studio, E.ON Next Energy & Gradprentice',
-    shortcut: '3',
+    label: 'Enterprise Scale',
+    era: '2022 – 2024',
+    location: 'Nottingham, UK',
+    summary: 'E.ON Next Energy BI, SQL auditing & CRM migration',
   },
-  about: {
-    id: 'about',
+  {
+    id: 'craft',
+    roman: 'IV',
     num: '04',
-    label: 'About & Skills',
-    hudTitle: '04 · About & Skills',
-    gridX: -1,
-    gridY: 0,
-    summary: 'Background, MBA (MIS), AWS & 4 skill pillars',
-    shortcut: '4',
+    label: 'Selected Work',
+    era: '2024 – 2026',
+    location: 'Sudd Studio & Research',
+    summary: 'E.ON Next, Jumia BIS, Omni Tool WASM & Property Radar',
   },
-  contact: {
-    id: 'contact',
+  {
+    id: 'toolkit',
+    roman: 'V',
     num: '05',
-    label: 'Contact',
-    hudTitle: '05 · Contact',
-    gridX: 1,
-    gridY: 1,
-    summary: 'Direct email, phone & mechanical typewriter note',
-    shortcut: '5',
+    label: 'MBA & Skills',
+    era: '2025 – 2027',
+    location: 'Lincoln University',
+    summary: 'MBA (MIS), AWS Certified & 4 core capability pillars',
   },
-};
-
-export const ZONE_LIST: ZoneConfig[] = [
-  ZONES.home,
-  ZONES.work,
-  ZONES.journey,
-  ZONES.about,
-  ZONES.contact,
+  {
+    id: 'contact',
+    roman: 'VI',
+    num: '06',
+    label: 'Write a Note',
+    era: 'Next Chapter',
+    location: 'Bay Area · Remote',
+    summary: 'Direct contact & mechanical typewriter desk',
+  },
 ];
+
+// Keep ZoneId alias exported for CommandPalette compatibility
+export type ZoneId = ChapterId;
+export const ZONE_LIST = CHAPTERS;
