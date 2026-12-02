@@ -7,8 +7,9 @@ export type SkillCategoryId = 'data-bi' | 'systems' | 'web-cloud' | 'tools';
 
 export type ProjectId =
   | 'eon-next'
-  | 'jumia-bis'
   | 'omni-tool'
+  | 'sudd-studio'
+  | 'jumia-bis'
   | 'property-radar';
 
 export interface ProfileData {
@@ -112,7 +113,7 @@ export const PROFILE: ProfileData = {
   linkedin: 'https://www.linkedin.com/in/emmanuel-a-oladele/',
   github: 'https://github.com/O-Emmanuel-Ayobola',
   cvUrl: '/Emmanuel-Oladele-CV.pdf',
-  portraitImage: '/images/emmanuel-portrait.webp',
+  portraitImage: '/images/emmanuel-portrait.jpg',
   credentialsLine:
     'MBA (MIS), Lincoln University (Expected Aug 2027) · BSc (Hons) First Class, Middlesex · AWS Cloud Practitioner',
   summary:
@@ -142,10 +143,10 @@ export const IMPACT_METRICS: ImpactMetric[] = [
   {
     id: 'omni',
     index: '03',
-    value: 25,
+    value: 43,
     suffix: '+',
     label: 'Local WebAssembly Utilities',
-    context: 'Omni Tool — client-side data formatting and encryption with zero server uploads',
+    context: 'OmniTool (omnitool.suddstudio.com) — PDF, image & data tools with zero uploads',
     accent: 'ink',
   },
   {
@@ -173,7 +174,7 @@ export const PROJECTS: Project[] = [
     domain: 'Enterprise Energy',
     stack: ['SQL', 'Python', 'Tableau', 'SAP BI', 'Advanced Excel'],
     categories: ['data-bi', 'systems'],
-    coverImage: '/images/eon-next-cover.webp',
+    coverImage: '',
     coverAlt: 'E.ON Next billing analytics and CRM account reconciliation view',
     outcomes: [
       { value: 'Thousands', label: 'Customer accounts validated during CRM migration' },
@@ -202,12 +203,112 @@ export const PROJECTS: Project[] = [
         href: '',
       },
     ],
+    nextId: 'omni-tool',
+  },
+  {
+    id: 'omni-tool',
+    hash: '#case-omni-tool',
+    index: '02',
+    title: 'Client-Side Productivity & Utility Suite (OmniTool)',
+    shortTitle: 'OmniTool (WASM)',
+    summary:
+      '43+ browser-native PDF, image, data conversion, and encryption utilities running 100% locally via WebAssembly with zero file uploads.',
+    role: 'Lead Architect',
+    period: '2025 – 2026',
+    domain: 'WebAssembly Tools',
+    stack: ['TypeScript', 'React', 'Next.js', 'WebAssembly', 'Tailwind CSS'],
+    categories: ['web-cloud', 'systems'],
+    coverImage: '/images/omnitool-live.jpg',
+    coverAlt: 'Live screenshot of OmniTool at omnitool.suddstudio.com — privacy-first local browser utilities',
+    outcomes: [
+      { value: '43+ Tools', label: 'PDF, image, data formatting & encryption utilities' },
+      { value: '0% Server', label: 'All compute runs locally via WebAssembly' },
+      { value: '100% Offline', label: 'Files never leave the user’s device' },
+    ],
+    problem:
+      'Analysts and everyday teams routinely upload sensitive CSVs, PDFs, and config files to ad-heavy third-party websites just to compress a PDF, convert an image, or format data.',
+    problemCallout:
+      'Running heavy file and data utilities directly in the browser so sensitive files never leave the device.',
+    whatIDidP1:
+      'Architected and shipped OmniTool (omnitool.suddstudio.com), a unified client-side web suite bundling 43+ everyday utilities—covering PDF compression/editing, OCR text extraction, image conversion, QR generation, and developer data transforms.',
+    whatIDidP2:
+      'Used WebAssembly and browser-native APIs to execute compute-heavy processing locally at near-native speed, eliminating backend server compute costs while enforcing strict on-device privacy.',
+    architectureHighlights: [
+      'WebAssembly modules handling PDF, image, and data transforms inside the browser',
+      'Zero-upload offline architecture keeping private files strictly on-device',
+      'Searchable 43-tool modular TypeScript registry with installable PWA support',
+      'Live in production at omnitool.suddstudio.com',
+    ],
+    outcomeNarrative:
+      'Shipped a live, privacy-first utility suite running 43+ tools locally in the browser with zero server compute overhead.',
+    links: [
+      {
+        label: 'Open Live App (omnitool.suddstudio.com)',
+        href: 'https://omnitool.suddstudio.com',
+        external: true,
+      },
+      {
+        label: 'View Source on GitHub',
+        href: 'https://github.com/O-Emmanuel-Ayobola/omnitool',
+        external: true,
+      },
+    ],
+    nextId: 'sudd-studio',
+  },
+  {
+    id: 'sudd-studio',
+    hash: '#case-sudd-studio',
+    index: '03',
+    title: 'Sudd Studio — Client Digital Platforms & Operations',
+    shortTitle: 'Sudd Studio Builds',
+    summary:
+      'Systems architecture, conversion-focused web portals, and cloud data models shipped for Swahili Spot, Triple Chris Logistics, Damos Animal Hospital, and Lightsome Academy.',
+    role: 'Digital Operations & Technical Lead',
+    period: 'Jan 2024 – Present',
+    domain: 'Client Systems & Web',
+    stack: ['Next.js', 'TypeScript', 'PostgreSQL', 'Firebase / GCP', 'Tailwind CSS'],
+    categories: ['systems', 'web-cloud', 'data-bi'],
+    coverImage: '/images/suddstudio-live.jpg',
+    coverAlt: 'Live screenshot of Sudd Studio at suddstudio.com',
+    outcomes: [
+      { value: '5+ Live Sites', label: 'Hospitality, logistics, healthcare & education builds' },
+      { value: 'Firebase & SQL', label: 'Sub-second cloud & relational schemas' },
+      { value: 'End-to-End', label: 'Discovery, funnel audits, build & stakeholder signoff' },
+    ],
+    problem:
+      'Growing local businesses across logistics, hospitality, veterinary care, and education often rely on fragmented inquiry forms, manual booking sheets, and slow template websites that leak conversions.',
+    problemCallout:
+      'Pairing data audits and clean cloud architecture with bespoke, fast client web platforms.',
+    whatIDidP1:
+      'Direct client discovery, funnel audits, and technical architecture across multi-industry engagements—including Swahili Spot (Oakland hospitality), Triple Chris LLC (Forney, TX freight logistics), Damos Animal Hospital, and Lightsome Private Academy.',
+    whatIDidP2:
+      'Engineered Next.js, TypeScript, PostgreSQL, and Firebase/GCP architectures delivering fast inquiry workflows, structured quote/booking pipelines, and clean editorial UI.',
+    architectureHighlights: [
+      'Triple Chris Logistics (triplechrislogistic.web.app) — freight quoting & owner-operator onboarding',
+      'Swahili Spot (suddstudio.com/work/swahili-spot) — Oakland hospitality & menu showcase',
+      'Damos Animal Hospital — Next.js + Motion veterinary hub & intake experience',
+      'Lightsome Private Academy — Next.js + PostgreSQL admissions & school platform',
+    ],
+    outcomeNarrative:
+      'Delivered production client platforms across four industries with clear conversion funnels, clean data models, and fast page performance.',
+    links: [
+      {
+        label: 'Visit Sudd Studio (suddstudio.com)',
+        href: 'https://suddstudio.com',
+        external: true,
+      },
+      {
+        label: 'Triple Chris Logistics Live',
+        href: 'https://triplechrislogistic.web.app',
+        external: true,
+      },
+    ],
     nextId: 'jumia-bis',
   },
   {
     id: 'jumia-bis',
     hash: '#case-jumia-bis',
-    index: '02',
+    index: '04',
     title: 'Enterprise BIS & User Sentiment Analysis (Jumia)',
     shortTitle: 'Jumia BIS & Sentiment',
     summary:
@@ -217,7 +318,7 @@ export const PROJECTS: Project[] = [
     domain: 'E-Commerce BIS',
     stack: ['WEKA', 'Tableau', 'Text Mining', 'Sentiment Analysis', 'BIS'],
     categories: ['data-bi', 'systems'],
-    coverImage: '/images/jumia-bis-cover.webp',
+    coverImage: '',
     coverAlt: 'Jumia sentiment classification and Tableau dashboard study',
     outcomes: [
       { value: 'WEKA NLP', label: 'Text mining & polarity classification on reviews' },
@@ -247,57 +348,12 @@ export const PROJECTS: Project[] = [
         external: false,
       },
     ],
-    nextId: 'omni-tool',
-  },
-  {
-    id: 'omni-tool',
-    hash: '#case-omni-tool',
-    index: '03',
-    title: 'Client-Side Productivity & Utility Suite (Omni Tool)',
-    shortTitle: 'Omni Tool (WASM)',
-    summary:
-      '25+ browser-native data conversion, file formatting, and encryption tools running locally via WebAssembly with zero uploads.',
-    role: 'Lead Architect',
-    period: '2025 – 2026',
-    domain: 'WebAssembly Tools',
-    stack: ['TypeScript', 'React', 'Next.js', 'WebAssembly', 'Tailwind CSS'],
-    categories: ['web-cloud', 'systems'],
-    coverImage: '/images/omni-tool-cover.webp',
-    coverAlt: 'Omni Tool local WebAssembly file and data utility interface',
-    outcomes: [
-      { value: '25+ Tools', label: 'Data formatting, file & encryption utilities' },
-      { value: '0% Server', label: 'All compute runs locally via WebAssembly' },
-      { value: '100% Local', label: 'Files never leave the user’s browser' },
-    ],
-    problem:
-      'Analysts and everyday teams routinely upload sensitive CSVs, PDFs, and config files to ad-heavy third-party websites just to convert a format or hash a string.',
-    problemCallout:
-      'Running heavy file and data utilities directly in the browser so sensitive files stay private.',
-    whatIDidP1:
-      'Designed and built a unified web suite bundling 25+ everyday utilities—covering JSON/CSV transformation, file formatting, PDF/image handling, and client-side hashing/encryption.',
-    whatIDidP2:
-      'Used WebAssembly and browser-native crypto APIs to process payloads locally at near-native speed, removing server compute costs while enforcing strict on-device privacy.',
-    architectureHighlights: [
-      'WebAssembly modules handling compute-heavy transforms inside the browser',
-      'Zero-upload architecture keeping private datasets off external servers',
-      'Modular TypeScript tool registry built for quick utility additions',
-      'Consistent, distraction-free interface replacing fragmented online converters',
-    ],
-    outcomeNarrative:
-      'Delivered a fast, zero-backend utility suite demonstrating practical client-side systems architecture and privacy-by-design engineering.',
-    links: [
-      {
-        label: 'GitHub (@O-Emmanuel-Ayobola)',
-        href: 'https://github.com/O-Emmanuel-Ayobola',
-        external: true,
-      },
-    ],
     nextId: 'property-radar',
   },
   {
     id: 'property-radar',
     hash: '#case-property-radar',
-    index: '04',
+    index: '05',
     title: 'Real Estate Management Solution & Property Radar',
     shortTitle: 'Property Radar & REMS',
     summary:
@@ -307,7 +363,7 @@ export const PROJECTS: Project[] = [
     domain: 'PropTech & Relational DB',
     stack: ['SQL / 3NF ERD', 'BPMN', 'React', 'Figma', 'UAT'],
     categories: ['systems', 'web-cloud', 'tools'],
-    coverImage: '/images/property-radar-cover.webp',
+    coverImage: '',
     coverAlt: 'Real Estate Management Solution relational schema and lease ledger',
     outcomes: [
       { value: '3NF ERD', label: 'Normalized schema for properties, leases & payments' },

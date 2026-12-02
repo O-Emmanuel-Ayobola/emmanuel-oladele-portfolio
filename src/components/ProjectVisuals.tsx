@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   CheckCircle2,
   Cpu,
@@ -592,7 +592,200 @@ function PropertyRadarVisual({ compact = false }: VisualProps) {
 }
 
 /* =============================================================================
-   SMART WRAPPER: REAL SCREENSHOT IF PRESENT, OTHERWISE INTERACTIVE DEMO
+   5. SUDD STUDIO — REAL LIVE CLIENT BUILDS GALLERY
+   ============================================================================= */
+const SUDD_GALLERY = [
+  {
+    id: 'studio',
+    label: 'Sudd Studio',
+    img: '/images/suddstudio-live.jpg',
+    caption: 'suddstudio.com — Creative technology studio & digital craft',
+    href: 'https://suddstudio.com',
+  },
+  {
+    id: 'triple-chris',
+    label: 'Triple Chris LLC',
+    img: '/images/triplechris-live.jpg',
+    caption: 'triplechrislogistic.web.app — Forney, TX freight & owner-operator portal',
+    href: 'https://triplechrislogistic.web.app',
+  },
+  {
+    id: 'swahili-spot',
+    label: 'Swahili Spot',
+    img: '/images/swahili-spot-live.jpg',
+    caption: 'suddstudio.com/work/swahili-spot — Oakland East African hospitality',
+    href: 'https://suddstudio.com/work/swahili-spot',
+  },
+  {
+    id: 'damos',
+    label: 'Damos Vet',
+    img: '/images/damos-live.jpg',
+    caption: 'suddstudio.com/work/damos-animal-hospital — Veterinary care hub',
+    href: 'https://suddstudio.com/work/damos-animal-hospital',
+  },
+  {
+    id: 'lightsome',
+    label: 'Lightsome',
+    img: '/images/lightsome-live.jpg',
+    caption: 'suddstudio.com/work/lightsome — Next.js + PostgreSQL school platform',
+    href: 'https://suddstudio.com/work/lightsome',
+  },
+];
+
+function SuddStudioVisual({ compact = false }: VisualProps) {
+  const [idx, setIdx] = useState(0);
+  const current = SUDD_GALLERY[idx];
+
+  if (compact) {
+    return (
+      <div className="w-full h-full rounded-[2px] border border-stone-200 overflow-hidden bg-stone-100">
+        <img
+          src="/images/suddstudio-live.jpg"
+          alt="Sudd Studio live website screenshot"
+          className="w-full h-full object-cover object-top block"
+          loading="lazy"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className="w-full h-full flex flex-col rounded-[2px] border overflow-hidden select-none"
+      style={{
+        backgroundColor: 'var(--color-bg-elevated)',
+        borderColor: 'var(--color-rule)',
+      }}
+    >
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b"
+        style={{
+          borderColor: 'var(--color-rule)',
+          backgroundColor: 'var(--color-bg-soft)',
+        }}
+      >
+        <div className="flex flex-wrap items-center gap-1">
+          {SUDD_GALLERY.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setIdx(i);
+              }}
+              className="px-2.5 py-1 rounded-[2px] font-mono text-[10px] cursor-pointer border-0 transition-colors"
+              style={{
+                backgroundColor: idx === i ? '#171513' : 'transparent',
+                color: idx === i ? '#faf7f2' : '#57524c',
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <a
+          href={current.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono text-[10px] text-[#9a4a18] hover:underline"
+        >
+          Open Live ↗
+        </a>
+      </div>
+
+      <div className="relative flex-1 bg-stone-900 overflow-hidden min-h-[290px]">
+        <img
+          src={current.img}
+          alt={current.caption}
+          className="w-full h-full object-cover object-top block"
+        />
+      </div>
+
+      <div className="px-4 py-2 border-t border-stone-200 bg-white font-mono text-[10.5px] text-stone-600">
+        {current.caption}
+      </div>
+    </div>
+  );
+}
+
+function OmniToolGalleryVisual() {
+  const [tab, setTab] = useState<'home' | 'directory' | 'demo'>('home');
+
+  return (
+    <div
+      className="w-full h-full flex flex-col rounded-[2px] border overflow-hidden select-none"
+      style={{
+        backgroundColor: 'var(--color-bg-elevated)',
+        borderColor: 'var(--color-rule)',
+      }}
+    >
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b"
+        style={{
+          borderColor: 'var(--color-rule)',
+          backgroundColor: 'var(--color-bg-soft)',
+        }}
+      >
+        <div className="flex items-center gap-1">
+          {(
+            [
+              { id: 'home', label: 'Live App Home' },
+              { id: 'directory', label: '43 Tools Directory' },
+              { id: 'demo', label: 'WASM Preview' },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => {
+                soundEngine.playClick();
+                setTab(t.id);
+              }}
+              className="px-2.5 py-1 rounded-[2px] font-mono text-[10px] cursor-pointer border-0 transition-colors"
+              style={{
+                backgroundColor: tab === t.id ? '#171513' : 'transparent',
+                color: tab === t.id ? '#faf7f2' : '#57524c',
+              }}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <a
+          href="https://omnitool.suddstudio.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono text-[10px] text-[#9a4a18] hover:underline"
+        >
+          omnitool.suddstudio.com ↗
+        </a>
+      </div>
+
+      {tab === 'demo' ? (
+        <div className="flex-1">
+          <OmniToolVisual />
+        </div>
+      ) : (
+        <div className="relative flex-1 bg-[#07151a] overflow-hidden min-h-[300px]">
+          <img
+            src={
+              tab === 'home'
+                ? '/images/omnitool-live.jpg'
+                : '/images/omnitool-tools-live.jpg'
+            }
+            alt="Live screenshot of OmniTool WebAssembly suite"
+            className="w-full h-full object-cover object-top block"
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* =============================================================================
+   SMART WRAPPER: REAL LIVE SCREENSHOTS FIRST, INTERACTIVE WALKTHROUGHS FOR NDA/DATA
    ============================================================================= */
 interface ProjectVisualFrameProps {
   projectId: ProjectId;
@@ -607,30 +800,14 @@ export function ProjectVisualFrame({
   imageAlt,
   compact = false,
 }: ProjectVisualFrameProps) {
-  const [imageLoaded, setImageLoaded] = useState(false);
-
-  useEffect(() => {
-    setImageLoaded(false);
-    if (!imageSrc) return;
-    let active = true;
-    const probe = new Image();
-    probe.onload = () => {
-      if (active && probe.naturalWidth > 0) setImageLoaded(true);
-    };
-    probe.src = imageSrc;
-    return () => {
-      active = false;
-    };
-  }, [imageSrc]);
-
-  if (imageLoaded && imageSrc) {
+  if (compact && imageSrc) {
     return (
-      <div className="w-full h-full rounded-[2px] border border-stone-200 overflow-hidden bg-stone-100">
+      <div className="w-full h-full rounded-[2px] border border-stone-200 overflow-hidden bg-stone-900">
         <img
           src={imageSrc}
           alt={imageAlt || ''}
-          className="w-full h-full object-cover block"
-          loading={compact ? 'lazy' : 'eager'}
+          className="w-full h-full object-cover object-top block"
+          loading="lazy"
         />
       </div>
     );
@@ -639,10 +816,16 @@ export function ProjectVisualFrame({
   switch (projectId) {
     case 'eon-next':
       return <EonNextVisual compact={compact} />;
+    case 'omni-tool':
+      return compact ? (
+        <OmniToolVisual compact />
+      ) : (
+        <OmniToolGalleryVisual />
+      );
+    case 'sudd-studio':
+      return <SuddStudioVisual compact={compact} />;
     case 'jumia-bis':
       return <JumiaBisVisual compact={compact} />;
-    case 'omni-tool':
-      return <OmniToolVisual compact={compact} />;
     case 'property-radar':
       return <PropertyRadarVisual compact={compact} />;
   }

@@ -974,9 +974,62 @@ export function CraftChapter({
 
           <p className="mt-3 text-sm sm:text-[0.96rem] text-stone-600 max-w-[66ch] m-0">
             Since 2024 I have led client discovery, database architecture, and
-            web delivery at <strong>Sudd Studio</strong> while building
-            analytical case studies and privacy-first browser utilities.
+            web delivery at <strong>Sudd Studio</strong> while shipping
+            privacy-first tools and enterprise analytics work.
           </p>
+
+          {/* Real Shipped Sites Filmstrip (Live Screenshots) */}
+          <div className="mt-6 pt-5 border-t border-stone-200">
+            <div className="flex items-center justify-between font-mono text-[10.5px] text-stone-500 mb-3">
+              <span>LIVE SHIPPED SITES · CLICK TO VISIT</span>
+              <span>SUDD STUDIO &amp; OMNITOOL</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {[
+                {
+                  name: 'OmniTool (43+ Tools)',
+                  img: '/images/omnitool-live.jpg',
+                  href: 'https://omnitool.suddstudio.com',
+                },
+                {
+                  name: 'Sudd Studio',
+                  img: '/images/suddstudio-live.jpg',
+                  href: 'https://suddstudio.com',
+                },
+                {
+                  name: 'Triple Chris Logistics',
+                  img: '/images/triplechris-live.jpg',
+                  href: 'https://triplechrislogistic.web.app',
+                },
+                {
+                  name: 'Swahili Spot · Oakland',
+                  img: '/images/swahili-spot-live.jpg',
+                  href: 'https://suddstudio.com/work/swahili-spot',
+                },
+              ].map((site) => (
+                <a
+                  key={site.name}
+                  href={site.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block rounded-[2px] border border-stone-200 bg-[#fffdf9] p-1.5 hover:border-stone-800 transition-colors"
+                >
+                  <div className="aspect-[16/10] overflow-hidden rounded-[1px] bg-stone-900">
+                    <img
+                      src={site.img}
+                      alt={site.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-top block transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <div className="mt-1.5 px-0.5 flex items-center justify-between font-mono text-[10px] text-stone-700">
+                    <span className="truncate">{site.name}</span>
+                    <ArrowUpRight className="w-3 h-3 text-stone-400 group-hover:text-stone-900 shrink-0" />
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
         </motion.div>
 
         {/* 4 Staggered Multi-Plane Parallax Case Study Dossiers */}
@@ -1082,25 +1135,40 @@ export function ToolkitChapter({
           </div>
 
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left 4 Cols: Current Academic & Cloud Standing */}
+            {/* Left 4 Cols: Real Taped Portrait + Academic Standing */}
             <div className="lg:col-span-4 space-y-4">
-              <div className="p-5 rounded-[2px] border border-stone-200 bg-[#f2ede4] space-y-3">
+              <figure className="relative m-0 p-2.5 pb-4 rounded-[2px] border border-stone-200 bg-[#fffdf9] shadow-sm -rotate-1 max-w-[260px]">
+                <span
+                  aria-hidden="true"
+                  className="washi-tape pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 w-16 h-4 rotate-2"
+                />
+                <div className="aspect-square overflow-hidden rounded-[1px] bg-stone-900">
+                  <img
+                    src={PROFILE.portraitImage}
+                    alt={PROFILE.name}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-center block"
+                  />
+                </div>
+                <figcaption className="mt-2.5 text-center font-hand text-lg text-stone-700 leading-none">
+                  Emmanuel — Oakland, CA
+                </figcaption>
+              </figure>
+
+              <div className="p-4 rounded-[2px] border border-stone-200 bg-[#f2ede4] space-y-2.5">
                 <div className="font-mono text-[10.5px] uppercase text-stone-500">
                   Now in Oakland
                 </div>
-                <p className="text-sm text-stone-700 leading-relaxed m-0">
+                <p className="text-[0.86rem] text-stone-700 leading-relaxed m-0">
                   Pursuing an <strong>MBA in Management Information Systems</strong>{' '}
                   at Lincoln University while holding{' '}
                   <strong>AWS Certified Cloud Practitioner</strong>{' '}
                   certification.
                 </p>
-                <div className="pt-3 border-t border-stone-300/70 space-y-1.5 font-mono text-[11px] text-stone-600">
+                <div className="pt-2.5 border-t border-stone-300/70 space-y-1 font-mono text-[10.5px] text-stone-600">
                   <div className="flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-[#9a4a18]" />
                     <span>Oakland, CA · Bay Area</span>
-                  </div>
-                  <div className="text-stone-500">
-                    Click any skill card to highlight matching projects above.
                   </div>
                 </div>
               </div>
