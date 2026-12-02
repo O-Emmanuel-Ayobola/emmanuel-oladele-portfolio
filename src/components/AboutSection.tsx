@@ -208,19 +208,18 @@ export function AboutSection({
           <div className="col-span-12 md:col-span-8">
             <div className="space-y-5 max-w-[62ch]">
               <p className="leading-relaxed">
-                I am <strong>Emmanuel Ayobola Oladele</strong>, a Data Analyst,
-                Business Intelligence Engineer, and Full-Stack Web Engineer
-                based in Oakland, California. I hold a First-Class BSc from
-                Middlesex University, am an MSc Management Information Systems
-                candidate at Lincoln University (expected 2027), and am an AWS
-                Certified Cloud Practitioner.
+                I am <strong>Emmanuel Ayobola Oladele</strong>, a Business
+                Intelligence, Data &amp; Systems Analyst, and MBA Candidate in
+                Management Information Systems at Lincoln University (Oakland,
+                CA · Expected August 2027), with a First-Class Honours BSc in IT
+                &amp; Business Information Systems from Middlesex University and
+                AWS Certified Cloud Practitioner certification.
               </p>
               <p className="leading-relaxed">
-                I work systems-first: I focus on understanding the underlying
-                data model and business bottlenecks before writing interface
-                code. Whether querying enterprise energy ledgers or shipping
-                real-time web applications, the goal is always the same—turning
-                noisy inputs into reliable, readable systems.
+                I bridge technical architecture and business strategy—translating
+                complex operational datasets into actionable Tableau &amp; SAP BI
+                intelligence, executing large-scale CRM migrations, and shipping
+                data-driven web platforms through <strong>Sudd Studio</strong>.
               </p>
             </div>
 
@@ -284,7 +283,7 @@ export function AboutSection({
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {SKILL_GROUPS.map((group) => {
                   const isSelected = activeSkillCategory === group.id;
                   return (
@@ -494,6 +493,16 @@ export function AboutSection({
                               >
                                 {exp.summary}
                               </p>
+                              {exp.bullets.length > 0 && (
+                                <ul
+                                  className="mt-3 pl-4 space-y-1.5 text-[0.88rem] leading-relaxed max-w-[60ch]"
+                                  style={{ color: 'var(--color-muted)' }}
+                                >
+                                  {exp.bullets.map((b, bIdx) => (
+                                    <li key={bIdx}>{b}</li>
+                                  ))}
+                                </ul>
+                              )}
                             </motion.div>
                           )}
                         </AnimatePresence>

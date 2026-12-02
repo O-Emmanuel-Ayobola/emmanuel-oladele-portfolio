@@ -23,11 +23,12 @@ interface SelectedWorkProps {
   deskTidy: boolean;
 }
 
-const CARD_TILTS = [-0.75, 0.65, -0.55];
+const CARD_TILTS = [-0.75, 0.65, -0.55, 0.5];
 const HAND_NOTES = [
   'Enterprise BI & SQL impact →',
-  'Live Firestore product →',
-  'Full-stack SQL + React →',
+  'WEKA ML & Tableau sentiment →',
+  '25+ local-first WASM tools →',
+  '3NF SQL & UAT capstone →',
 ];
 
 interface ParallaxWorkCardProps {

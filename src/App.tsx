@@ -1,11 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from 'motion/react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import {
   PROJECTS,
   type Project,
@@ -13,28 +6,37 @@ import {
 } from './data/portfolio';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { DeskPreloader } from './components/DeskPreloader';
-import { SpatialDesk } from './components/SpatialDesk';
 import { Header } from './components/Header';
 import { DeskTabs } from './components/DeskTabs';
-import { ParallaxDeskBackdrop } from './components/ParallaxDeskBackdrop';
 import { Hero } from './components/Hero';
 import { ImpactStrip } from './components/ImpactStrip';
 import { SelectedWork } from './components/SelectedWork';
 import { AboutSection } from './components/AboutSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { CaseStudyModal } from './components/CaseStudyModal';
-import { CommandPalette } from './components/CommandPalette';
 import { soundEngine } from './utils/soundEngine';
 import type { ZoneId } from './components/spatialConfig';
+
+// Lazy-loaded chunks keep initial JS lean and fast
+const SpatialDesk = lazy(() =>
+  import('./components/SpatialDesk').then((m) => ({ default: m.SpatialDesk }))
+);
+const CaseStudyModal = lazy(() =>
+  import('./components/CaseStudyModal').then((m) => ({
+    default: m.CaseStudyModal,
+  }))
+);
+const CommandPalette = lazy(() =>
+  import('./components/CommandPalette').then((m) => ({
+    default: m.CommandPalette,
+  }))
+);
 
 const SECTION_IDS = ['top', 'work', 'about', 'contact'] as const;
 
 export default function App() {
-  const prefersReduced = useReducedMotion();
   const [introDone, setIntroDone] = useState(false);
 
-  // Desktop (>=960px) defaults to 4-Plane Spatial Walnut Desk; Mobile/Tablet auto-uses Classic Walnut Scroll
   const [viewMode, setViewMode] = useState<'spatial' | 'scroll'>(() => {
     if (typeof window === 'undefined') return 'spatial';
     const param = new URLSearchParams(window.location.search).get('mode');
@@ -67,12 +69,10 @@ export default function App() {
     ? viewMode
     : 'scroll';
 
-  // Lenis inertial smooth scroll active only in Classic Scroll mode
   useSmoothScroll(
     effectiveMode === 'spatial' || Boolean(activeProject) || commandOpen
   );
 
-  // Responsive check so narrow viewports always stay cleanly scrollable
   useEffect(() => {
     const onResize = () => {
       setIsDesktopWidth(window.innerWidth >= 960);
@@ -81,16 +81,8 @@ export default function App() {
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  // Classic Scroll underlay subtle parallax
-  const { scrollYProgress } = useScroll();
-  const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 95,
-    damping: 26,
-  });
-  const underlayY = useTransform(smoothScroll, [0, 1], [0, 32]);
-  const underlayRotate = useTransform(smoothScroll, [0, 1], [-0.55, 0.35]);
-
   const handleToggleDeskTidy = () => {
+    soundEngine.playClick();
     setDeskTidy((prev) => !prev);
     setResetKey((k) => k + 1);
   };
@@ -145,7 +137,6 @@ export default function App() {
     [effectiveMode]
   );
 
-  // Scroll-spy for Classic Scroll mode
   useEffect(() => {
     if (effectiveMode !== 'spatial') {
       const onScroll = () => {
@@ -169,7 +160,6 @@ export default function App() {
     }
   }, [effectiveMode]);
 
-  // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -183,30 +173,31 @@ export default function App() {
 
   return (
     <>
-      {/* Cinematic Overhead Lamp & Wax-Seal Preloader Sequence */}
       <DeskPreloader onComplete={() => setIntroDone(true)} />
 
       {effectiveMode === 'spatial' ? (
-        <SpatialDesk
-          introDone={introDone}
-          soundEnabled={soundEnabled}
-          onToggleSound={handleToggleSound}
-          onSelectProject={handleOpenProject}
-          onSwitchToScroll={() => setViewMode('scroll')}
-          onOpenCommand={() => setCommandOpen(true)}
-          requestedZone={requestedZone}
-          onClearRequestedZone={() => setRequestedZone(null)}
-        />
+        <Suspense
+          fallback={<div className="fixed inset-0 walnut-surface" />}
+        >
+          <SpatialDesk
+            introDone={introDone}
+            soundEnabled={soundEnabled}
+            onToggleSound={handleToggleSound}
+            onSelectProject={handleOpenProject}
+            onSwitchToScroll={() => setViewMode('scroll')}
+            onOpenCommand={() => setCommandOpen(true)}
+            requestedZone={requestedZone}
+            onClearRequestedZone={() => setRequestedZone(null)}
+          />
+        </Suspense>
       ) : (
-        <div className="walnut-surface min-h-screen relative tactile-grain">
+        <div className="walnut-surface min-h-screen relative">
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:font-mono-label bg-stone-900 text-amber-50"
           >
             Skip to main content
           </a>
-
-          <ParallaxDeskBackdrop />
 
           <Header
             activeSection={activeSection}
@@ -224,17 +215,8 @@ export default function App() {
 
           <div className="relative z-10 max-w-[1220px] mx-auto px-2.5 sm:px-7 xl:px-14 pt-4 pb-16">
             <div className="relative">
-              <motion.div
-                style={
-                  prefersReduced
-                    ? undefined
-                    : {
-                        y: underlayY,
-                        rotate: underlayRotate,
-                        willChange: 'transform',
-                      }
-                }
-                className="paper-sheet-underlay hidden sm:block"
+              <div
+                className="paper-sheet-underlay hidden sm:block -rotate-[0.45deg]"
                 aria-hidden="true"
               />
 
@@ -269,22 +251,30 @@ export default function App() {
         </div>
       )}
 
-      <CaseStudyModal
-        project={activeProject}
-        onClose={handleCloseProject}
-        onSelectProject={handleOpenProject}
-      />
+      <Suspense fallback={null}>
+        {activeProject && (
+          <CaseStudyModal
+            project={activeProject}
+            onClose={handleCloseProject}
+            onSelectProject={handleOpenProject}
+          />
+        )}
+      </Suspense>
 
-      <CommandPalette
-        open={commandOpen}
-        onClose={() => setCommandOpen(false)}
-        viewMode={effectiveMode}
-        onToggleViewMode={() =>
-          setViewMode((m) => (m === 'spatial' ? 'scroll' : 'spatial'))
-        }
-        onNavigateZone={handleNavigateZone}
-        onSelectProject={handleOpenProject}
-      />
+      <Suspense fallback={null}>
+        {commandOpen && (
+          <CommandPalette
+            open={commandOpen}
+            onClose={() => setCommandOpen(false)}
+            viewMode={effectiveMode}
+            onToggleViewMode={() =>
+              setViewMode((m) => (m === 'spatial' ? 'scroll' : 'spatial'))
+            }
+            onNavigateZone={handleNavigateZone}
+            onSelectProject={handleOpenProject}
+          />
+        )}
+      </Suspense>
     </>
   );
 }

@@ -9,7 +9,6 @@ import {
 import { ArrowDown, ArrowUpRight, Check, Copy } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 import type { Theme } from '../hooks/useTheme';
-import { NoiseToSignalCanvas } from './NoiseToSignalCanvas';
 import { StickyNote } from './StickyNote';
 
 interface HeroProps {
@@ -20,7 +19,7 @@ interface HeroProps {
 
 const WORD_OFFSETS = [-10, 8, -6, 12, -8, 6, -11, 9, -5, 8];
 
-export function Hero({ theme, deskTidy, resetKey }: HeroProps) {
+export function Hero({ theme: _theme, deskTidy, resetKey }: HeroProps) {
   const heroRef = useRef<HTMLElement | null>(null);
   const prefersReduced = useReducedMotion();
   const [copied, setCopied] = useState(false);
@@ -75,9 +74,31 @@ export function Hero({ theme, deskTidy, resetKey }: HeroProps) {
             WebkitMaskImage:
               'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 30%, rgba(0,0,0,0.95) 75%)',
           }}
-          className="absolute inset-y-0 right-0 w-full lg:w-[58%] opacity-45 lg:opacity-75"
+          className="absolute inset-y-0 right-0 w-full lg:w-[58%] opacity-40 lg:opacity-65"
         >
-          <NoiseToSignalCanvas theme={theme} />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 640 420"
+            preserveAspectRatio="xMidYMid slice"
+            className="w-full h-full"
+          >
+            <defs>
+              <pattern id="hero-blueprint" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M 28 0 L 0 0 0 28" fill="none" stroke="var(--color-rule-strong)" strokeWidth="0.7" opacity="0.45" />
+              </pattern>
+            </defs>
+            <rect width="640" height="420" fill="url(#hero-blueprint)" />
+            <g stroke="var(--color-green)" fill="none" strokeWidth="1.6" opacity="0.55">
+              <path d="M 60 320 C 160 280, 220 290, 310 215 S 470 155, 590 95" strokeDasharray="5 5" />
+              <path d="M 60 345 C 180 315, 250 245, 360 190 S 510 130, 590 75" strokeWidth="2.1" opacity="0.75" />
+            </g>
+            <g fill="var(--color-green)" opacity="0.75">
+              <circle cx="170" cy="285" r="3.5" />
+              <circle cx="310" cy="215" r="4" />
+              <circle cx="465" cy="145" r="4.5" />
+              <circle cx="590" cy="75" r="5" />
+            </g>
+          </svg>
         </motion.div>
       </div>
 
@@ -186,14 +207,7 @@ export function Hero({ theme, deskTidy, resetKey }: HeroProps) {
               className="mt-7 max-w-[56ch] text-[1.03rem] md:text-[1.125rem] leading-relaxed"
               style={{ color: 'var(--color-muted)' }}
             >
-              Data analyst and full-stack web engineer bridging enterprise
-              analytics (
-              <span className="marker-highlight">
-                SQL, Python, Tableau, SAP BI
-              </span>
-              ) with modern product engineering (React, Next.js, TypeScript,
-              Cloud). MSc Management Information Systems candidate at Lincoln
-              University (expected 2027).
+              {PROFILE.summary}
             </motion.p>
 
             {/* Primary Actions */}
@@ -330,13 +344,13 @@ export function Hero({ theme, deskTidy, resetKey }: HeroProps) {
               >
                 <ul className="m-0 pl-4 space-y-1 text-[0.84rem]">
                   <li>
-                    <strong>-10%</strong> customer energy bills @ E.ON Next
+                    <strong>MBA (MIS)</strong> · Lincoln University (Aug 2027)
                   </li>
                   <li>
-                    <strong>+15%</strong> enterprise debt recovery lift
+                    <strong>1st Class BSc</strong> · Middlesex University
                   </li>
                   <li>
-                    <strong>1st Class</strong> BSc · AWS Cloud Certified
+                    <strong>AWS Certified</strong> · 25+ WASM Utilities
                   </li>
                 </ul>
               </StickyNote>

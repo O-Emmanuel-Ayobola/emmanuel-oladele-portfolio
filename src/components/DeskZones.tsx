@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import {
   ArrowDown,
   ArrowLeft,
@@ -8,6 +8,7 @@ import {
   Check,
   Copy,
   MapPin,
+  Phone,
   Plus,
   Sparkles,
   StickyNote as StickyIcon,
@@ -22,7 +23,6 @@ import {
   type Project,
   type ProjectId,
 } from '../data/portfolio';
-import { NoiseToSignalCanvas } from './NoiseToSignalCanvas';
 import { ProjectVisualFrame } from './ProjectVisuals';
 import type { StickyPopupData } from './StickyPopover';
 import { TypewriterDispatch } from './TypewriterDispatch';
@@ -35,9 +35,43 @@ interface ZoneCommonProps {
   onOpenSticky: (note: StickyPopupData) => void;
 }
 
-/* =============================================================================
-   REUSABLE TACTILE "+ STICKY NOTE" PROGRESSIVE DISCLOSURE TRIGGER
-   ============================================================================= */
+/** Zero-CPU decorative SVG signal curve (replaces heavy 60fps canvas inside Home) */
+function StaticSignalSketch() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 420 260"
+      fill="none"
+      className="w-full h-full opacity-55"
+    >
+      <path
+        d="M20 210 L65 140 L110 195 L155 95 L200 155 L250 112 L300 98 L350 82 L400 72"
+        stroke="rgba(21, 128, 61, 0.28)"
+        strokeWidth="1.5"
+      />
+      {[
+        [20, 210],
+        [65, 140],
+        [110, 195],
+        [155, 95],
+        [200, 155],
+        [250, 112],
+        [300, 98],
+        [350, 82],
+        [400, 72],
+      ].map(([cx, cy], idx) => (
+        <circle
+          key={idx}
+          cx={cx}
+          cy={cy}
+          r={idx >= 5 ? 3.5 : 2.5}
+          fill={idx >= 5 ? 'rgba(21,128,61,0.55)' : 'rgba(75,85,99,0.35)'}
+        />
+      ))}
+    </svg>
+  );
+}
+
 function StickyTrigger({
   label,
   tone,
@@ -73,9 +107,12 @@ function StickyTrigger({
 }
 
 /* =============================================================================
-   ZONE 01 — HOME (CENTER 0, 0) — CALM, BREATHABLE & RECRUITER-FIRST
+   ZONE 01 — HOME (CENTER 0, 0)
    ============================================================================= */
-export function HomeZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
+export const HomeZoneCard = memo(function HomeZoneCard({
+  onNavigate,
+  onOpenSticky,
+}: ZoneCommonProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -104,63 +141,50 @@ export function HomeZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
         className="metallic-paperclip pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 z-20"
       />
 
-      {/* Whisper-subtle Noise-to-Signal Sketch */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[3px] opacity-30">
-        <div
-          className="absolute inset-y-0 right-0 w-[52%]"
-          style={{
-            maskImage:
-              'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 38%, rgba(0,0,0,1) 82%)',
-            WebkitMaskImage:
-              'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.4) 38%, rgba(0,0,0,1) 82%)',
-          }}
-        >
-          <NoiseToSignalCanvas theme="light" />
-        </div>
+      <div className="pointer-events-none absolute bottom-14 right-8 w-[340px] h-[200px]">
+        <StaticSignalSketch />
       </div>
 
       <div className="relative z-10">
-        {/* Minimal Eyebrow */}
         <div className="flex items-center justify-between pb-5 border-b border-stone-200 font-mono text-[11px] text-stone-500">
           <span className="text-stone-800 font-semibold tracking-wider">
             {PROFILE.title.toUpperCase()}
           </span>
           <span className="text-emerald-700 font-medium">
-            ● OPEN TO ROLES · OAKLAND, CA
+            ● OPEN TO INTERNSHIPS · OAKLAND, CA
           </span>
         </div>
 
-        {/* Generous Hero Breathing Space */}
         <div className="mt-10">
-          <h1 className="font-sans text-[3.4rem] font-extrabold tracking-[-0.035em] leading-[0.98] text-stone-950">
+          <h1 className="font-sans text-[3.35rem] font-extrabold tracking-[-0.035em] leading-[0.98] text-stone-950">
             EMMANUEL AYOBOLA{' '}
             <span className="font-monument font-bold tracking-normal text-stone-800">
               OLADELE
             </span>
           </h1>
 
-          <p className="mt-6 font-display text-[2rem] leading-[1.18] tracking-[-0.02em] text-stone-800 max-w-[32ch]">
-            I turn messy business data into systems people can actually{' '}
+          <p className="mt-6 font-display text-[1.95rem] leading-[1.18] tracking-[-0.02em] text-stone-800 max-w-[33ch]">
+            {PROFILE.headlinePrefix}{' '}
             <span
               className="italic marker-highlight marker-highlight-green"
               style={{ color: 'var(--color-green)' }}
             >
-              use.
+              {PROFILE.headlineSignalWord}
             </span>
           </p>
         </div>
 
-        {/* Clean Expandable Pop-Up Sticky Triggers (Instead of Wall of Text!) */}
+        {/* Clean Progressive-Disclosure Sticky Triggers */}
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <StickyTrigger
             tone="sage"
-            label="Impact Proof (-10% / +15%)"
+            label="Highlights & Credentials"
             onClick={() =>
               onOpenSticky({
-                id: 'home-impact',
+                id: 'home-highlights',
                 tone: 'sage',
-                tag: 'Verified Outcomes',
-                title: 'Real numbers, not fluff',
+                tag: 'Key Credentials',
+                title: 'At a glance',
                 content: (
                   <div className="space-y-3">
                     {IMPACT_METRICS.map((m) => (
@@ -168,7 +192,7 @@ export function HomeZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
                         key={m.id}
                         className="pb-2.5 border-b border-black/10 last:border-0 last:pb-0"
                       >
-                        <div className="font-display text-2xl leading-none font-semibold">
+                        <div className="font-display text-xl leading-none font-semibold">
                           {m.displayOverride ??
                             `${m.prefix ?? ''}${m.value}${m.suffix ?? ''}`}{' '}
                           <span className="font-sans text-sm font-medium">
@@ -186,27 +210,19 @@ export function HomeZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
 
           <StickyTrigger
             tone="yellow"
-            label="Credentials & Availability"
+            label="Internship Focus"
             onClick={() =>
               onOpenSticky({
-                id: 'home-creds',
+                id: 'home-focus',
                 tone: 'yellow',
-                tag: 'Status · 2026',
-                title: 'Ready for the right team',
+                tag: 'MBA (MIS) · Lincoln University',
+                title: 'Seeking BI & Data Internships',
                 content: (
                   <div className="space-y-3">
-                    <p className="m-0">
-                      Open to <strong>{PROFILE.roleAvailability}</strong> roles
-                      (Oakland / Bay Area hybrid or remote).
+                    <p className="m-0">{PROFILE.summary}</p>
+                    <p className="m-0 font-mono text-[11px] opacity-80">
+                      Expected Graduation: August 2027 · Oakland, CA
                     </p>
-                    <ul className="m-0 pl-4 space-y-1.5 text-sm">
-                      {EDUCATION.map((edu) => (
-                        <li key={edu.degree}>
-                          <strong>{edu.degree}</strong> — {edu.institution} (
-                          {edu.period})
-                        </li>
-                      ))}
-                    </ul>
                   </div>
                 ),
               })
@@ -215,21 +231,21 @@ export function HomeZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
 
           <StickyTrigger
             tone="sky"
-            label="Core Stack"
+            label="Core Skills"
             onClick={() =>
               onOpenSticky({
-                id: 'home-stack',
+                id: 'home-skills',
                 tone: 'sky',
-                tag: 'Technical Stack',
-                title: 'Data + Full-Stack Toolkit',
+                tag: 'Technical & Business Toolkit',
+                title: '4 Core Skill Pillars',
                 content: (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {SKILL_GROUPS.map((g) => (
                       <div key={g.id}>
                         <div className="font-mono text-[10px] uppercase font-bold opacity-75">
                           {g.label}
                         </div>
-                        <p className="mt-0.5 text-sm m-0">
+                        <p className="mt-0.5 text-xs m-0">
                           {g.items.join(' · ')}
                         </p>
                       </div>
@@ -241,7 +257,6 @@ export function HomeZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
           />
         </div>
 
-        {/* Minimal Footer Actions */}
         <div className="mt-11 pt-6 border-t border-stone-200 flex items-center justify-between gap-4">
           <div className="flex items-center gap-5">
             <button
@@ -295,7 +310,7 @@ export function HomeZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
               onClick={() => onNavigate('work')}
               className="px-4 py-2 rounded-[2px] bg-stone-900 hover:bg-stone-800 text-amber-50 font-mono text-[11px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shadow-sm"
             >
-              <span>SEE WORK</span>
+              <span>PROJECTS</span>
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>
@@ -303,12 +318,15 @@ export function HomeZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
       </div>
     </div>
   );
-}
+});
 
 /* =============================================================================
-   ZONE 02 — ABOUT (WEST -1280, 0) — CLEAN SNAPSHOT + POP-UP BIO & EDUCATION
+   ZONE 02 — ABOUT (WEST -1280, 0)
    ============================================================================= */
-export function AboutZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
+export const AboutZoneCard = memo(function AboutZoneCard({
+  onNavigate,
+  onOpenSticky,
+}: ZoneCommonProps) {
   const [portraitReady, setPortraitReady] = useState(false);
 
   useEffect(() => {
@@ -342,7 +360,6 @@ export function AboutZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
       </div>
 
       <div className="grid grid-cols-12 gap-10 mt-9 items-center">
-        {/* Left: Crisp Polaroid */}
         <div className="col-span-5">
           <div className="bg-white p-3.5 pb-7 rounded-[2px] border border-stone-200 shadow-md -rotate-1">
             {portraitReady ? (
@@ -356,8 +373,8 @@ export function AboutZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
             ) : (
               <div className="h-52 rounded-[1px] bg-[#1a120c] text-stone-100 p-5 flex flex-col justify-between">
                 <div className="flex items-center justify-between font-mono text-[10px]">
-                  <span className="text-amber-200/80">EO.PROFILE</span>
-                  <span className="text-emerald-400">● 2026</span>
+                  <span className="text-amber-200/80">MBA CANDIDATE (MIS)</span>
+                  <span className="text-emerald-400">● 2027</span>
                 </div>
                 <div className="flex justify-center">
                   <div className="w-20 h-20 rounded-full border border-amber-300/40 flex items-center justify-center font-monument text-2xl text-amber-100 bg-white/5">
@@ -374,15 +391,14 @@ export function AboutZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
               </div>
             )}
             <p className="mt-3.5 text-center font-hand text-xl text-stone-700 leading-none">
-              Emmanuel Ayobola Oladele
+              Emmanuel A. Oladele
             </p>
           </div>
         </div>
 
-        {/* Right: Minimal Quote + Expandable Sticky Notes */}
         <div className="col-span-7 space-y-6">
-          <h2 className="font-display text-[2.1rem] leading-[1.12] tracking-[-0.02em] text-stone-950">
-            Systems-first data rigor, built for real interfaces.
+          <h2 className="font-display text-[2.05rem] leading-[1.12] tracking-[-0.02em] text-stone-950">
+            Bridging technical architecture and business strategy.
           </h2>
 
           <blockquote
@@ -396,42 +412,27 @@ export function AboutZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
           <div className="flex flex-wrap gap-3 pt-1">
             <StickyTrigger
               tone="sky"
-              label="Read Full Bio"
+              label="Professional Summary"
               onClick={() =>
                 onOpenSticky({
-                  id: 'about-bio',
+                  id: 'about-summary',
                   tone: 'sky',
-                  tag: 'Biography',
-                  title: 'Who I am & how I work',
-                  content: (
-                    <>
-                      <p className="m-0">
-                        I am <strong>Emmanuel Ayobola Oladele</strong>, a Data
-                        Analyst, Business Intelligence Engineer, and Full-Stack
-                        Web Engineer based in Oakland, California.
-                      </p>
-                      <p className="m-0">
-                        I work systems-first: understanding the underlying data
-                        model and business bottlenecks before writing UI code—
-                        whether querying enterprise energy ledgers at E.ON Next
-                        or shipping real-time web platforms through{' '}
-                        <strong>Sudd Studio</strong>.
-                      </p>
-                    </>
-                  ),
+                  tag: 'Professional Summary',
+                  title: 'Who I am & what I bring',
+                  content: <p className="m-0">{PROFILE.summary}</p>,
                 })
               }
             />
 
             <StickyTrigger
               tone="yellow"
-              label="Education & AWS"
+              label="Education & Certifications"
               onClick={() =>
                 onOpenSticky({
                   id: 'about-edu',
                   tone: 'yellow',
-                  tag: 'Academic & Cloud',
-                  title: 'Degrees & Credentials',
+                  tag: 'Education & Certifications',
+                  title: 'Academic & Cloud Record',
                   content: (
                     <div className="space-y-3">
                       {EDUCATION.map((edu) => (
@@ -442,9 +443,12 @@ export function AboutZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
                           <div className="font-semibold text-sm">
                             {edu.degree}
                           </div>
-                          <div className="font-mono text-[11px] opacity-75">
+                          <div className="font-mono text-[10.5px] opacity-75">
                             {edu.institution} · {edu.period}
                           </div>
+                          <p className="mt-1 text-xs opacity-85 m-0">
+                            {edu.detail}
+                          </p>
                         </div>
                       ))}
                     </div>
@@ -468,7 +472,7 @@ export function AboutZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
               onClick={() => onNavigate('work')}
               className="px-4 py-2 rounded-[2px] bg-stone-900 hover:bg-stone-800 text-amber-50 font-mono text-xs flex items-center gap-2 cursor-pointer"
             >
-              <span>SELECTED WORK</span>
+              <span>SELECTED PROJECTS</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -476,18 +480,18 @@ export function AboutZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
       </div>
     </div>
   );
-}
+});
 
 /* =============================================================================
-   ZONE 03 — SELECTED WORK (EAST +1320, 0) — SCANNABLE CARDS + UNFOLD DOSSIER
+   ZONE 03 — SELECTED PROJECTS (EAST +1320, 0) — 2x2 CLEAN GRID OF 4 CV PROJECTS
    ============================================================================= */
-export function WorkZoneCard({
+export const WorkZoneCard = memo(function WorkZoneCard({
   onNavigate,
   onSelectProject,
   onOpenSticky,
 }: ZoneCommonProps) {
   return (
-    <div className="paper-sheet w-[980px] p-12 rotate-[-0.45deg] select-text">
+    <div className="paper-sheet w-[980px] p-11 rotate-[-0.45deg] select-text">
       <span
         aria-hidden="true"
         className="washi-tape pointer-events-none absolute -top-3.5 left-20 w-28 h-6 rotate-1 z-20"
@@ -499,37 +503,39 @@ export function WorkZoneCard({
 
       <div className="flex items-center justify-between pb-4 border-b border-stone-200 font-mono text-[11px] text-stone-500">
         <span className="font-semibold text-stone-900 uppercase">
-          03 // SELECTED WORK
+          03 // SELECTED PROJECTS &amp; CASE STUDIES
         </span>
         <span className="font-hand text-base text-emerald-700">
-          pick a card for quick notes or full dossier →
+          unfold full dossier or pop a quick sticky note →
         </span>
       </div>
 
-      <div className="grid grid-cols-3 gap-6 mt-8">
+      <div className="grid grid-cols-2 gap-5 mt-6">
         {PROJECTS.map((project, idx) => (
           <div
             key={project.id}
-            className="relative p-6 rounded-[2px] border border-stone-300 bg-[#f7f2e8] hover:bg-white hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between gap-6"
+            className="relative p-5 rounded-[2px] border border-stone-300 bg-[#f7f2e8] hover:bg-white hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-4"
           >
             <span
               aria-hidden="true"
-              className="washi-tape pointer-events-none absolute -top-2.5 left-1/2 -translate-x-1/2 w-16 h-4"
-              style={{ transform: `rotate(${idx === 1 ? '2deg' : '-2deg'})` }}
+              className="washi-tape pointer-events-none absolute -top-2.5 left-8 w-14 h-4"
+              style={{ transform: `rotate(${idx % 2 === 0 ? '-2deg' : '2deg'})` }}
             />
 
             <div>
               <div className="flex items-center justify-between font-mono text-[10px] text-stone-500">
-                <span className="font-bold text-blue-700">{project.index}</span>
+                <span className="font-bold text-blue-700">
+                  {project.index} · {project.domain.split('·')[0].trim()}
+                </span>
                 <span>{project.period}</span>
               </div>
 
-              <h3 className="mt-3 font-display text-[1.45rem] leading-tight text-stone-950">
+              <h3 className="mt-2 font-display text-[1.35rem] leading-tight text-stone-950">
                 {project.shortTitle}
               </h3>
 
               <div
-                className="mt-4 inline-block px-2.5 py-1 rounded-[2px] font-mono text-[10.5px] font-medium"
+                className="mt-2.5 inline-block px-2 py-0.5 rounded-[2px] font-mono text-[10px] font-medium"
                 style={{
                   backgroundColor: 'var(--color-green-soft)',
                   color: 'var(--color-green)',
@@ -539,16 +545,16 @@ export function WorkZoneCard({
               </div>
             </div>
 
-            <div className="pt-4 border-t border-stone-200 flex flex-col gap-2">
+            <div className="pt-3 border-t border-stone-200 flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => {
                   soundEngine.playStickyPop(true);
                   onSelectProject(project);
                 }}
-                className="w-full py-2 px-3 rounded-[2px] bg-stone-900 hover:bg-stone-800 text-amber-50 font-mono text-[10.5px] font-semibold flex items-center justify-between cursor-pointer transition-colors"
+                className="flex-1 py-1.5 px-3 rounded-[2px] bg-stone-900 hover:bg-stone-800 text-amber-50 font-mono text-[10px] font-semibold flex items-center justify-between cursor-pointer transition-colors"
               >
-                <span>UNFOLD CASE STUDY</span>
+                <span>CASE STUDY</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </button>
 
@@ -557,8 +563,8 @@ export function WorkZoneCard({
                 onClick={() =>
                   onOpenSticky({
                     id: `quick-${project.id}`,
-                    tone: idx === 0 ? 'sage' : idx === 1 ? 'yellow' : 'sky',
-                    tag: `Quick Summary · ${project.role}`,
+                    tone: idx % 3 === 0 ? 'sage' : idx % 3 === 1 ? 'yellow' : 'sky',
+                    tag: `${project.role} · ${project.period}`,
                     title: project.shortTitle,
                     content: (
                       <div className="space-y-3">
@@ -573,17 +579,18 @@ export function WorkZoneCard({
                     ),
                   })
                 }
-                className="w-full py-1.5 px-3 rounded-[2px] border border-stone-300 hover:bg-stone-100 text-stone-700 font-mono text-[10.5px] flex items-center justify-between cursor-pointer transition-colors bg-white"
+                className="py-1.5 px-2.5 rounded-[2px] border border-stone-300 hover:bg-stone-100 text-stone-700 font-mono text-[10px] flex items-center gap-1 cursor-pointer transition-colors bg-white"
+                title="Open quick sticky note"
               >
-                <span>QUICK STICKY NOTE</span>
                 <StickyIcon className="w-3 h-3" />
+                <span>NOTE</span>
               </button>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="mt-8 pt-5 border-t border-stone-200 flex items-center justify-between">
+      <div className="mt-6 pt-4 border-t border-stone-200 flex items-center justify-between">
         <button
           type="button"
           onClick={() => onNavigate('home')}
@@ -614,12 +621,15 @@ export function WorkZoneCard({
       </div>
     </div>
   );
-}
+});
 
 /* =============================================================================
-   ZONE 04 — CAREER LEDGER (NORTH 0, -900) — CLEAN TIMELINE + STICKY POP-UPS
+   ZONE 04 — CAREER EXPERIENCE (NORTH 0, -900) — 3 EXACT CV ROLES + STICKY NOTES
    ============================================================================= */
-export function JourneyZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
+export const JourneyZoneCard = memo(function JourneyZoneCard({
+  onNavigate,
+  onOpenSticky,
+}: ZoneCommonProps) {
   return (
     <div className="paper-sheet w-[920px] p-12 rotate-[0.35deg] select-text">
       <span
@@ -633,14 +643,14 @@ export function JourneyZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
 
       <div className="flex items-center justify-between pb-4 border-b border-stone-200 font-mono text-[11px] text-stone-500">
         <span className="font-semibold text-stone-900 uppercase">
-          04 // CAREER TIMELINE
+          04 // PROFESSIONAL EXPERIENCE
         </span>
         <span className="font-hand text-base text-emerald-700">
-          click any role to pop open its sticky note →
+          click any role to pop open full achievements →
         </span>
       </div>
 
-      <div className="mt-7 grid grid-cols-2 gap-4">
+      <div className="mt-8 space-y-4">
         {EXPERIENCE.map((item, idx) => (
           <button
             key={item.id}
@@ -648,31 +658,38 @@ export function JourneyZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
             onClick={() =>
               onOpenSticky({
                 id: item.id,
-                tone: idx % 3 === 0 ? 'yellow' : idx % 3 === 1 ? 'sage' : 'sky',
+                tone: idx === 0 ? 'yellow' : idx === 1 ? 'sage' : 'sky',
                 tag: `${item.period} · ${item.location}`,
-                title: `${item.role} @ ${item.company}`,
+                title: `${item.role} — ${item.company}`,
                 content: (
-                  <div className="space-y-3">
-                    <p className="m-0">{item.summary}</p>
-                    <div className="pt-2 border-t border-black/10 font-mono text-[11px]">
-                      <strong>Scope:</strong> {item.scope}
-                    </div>
-                  </div>
+                  <ul className="m-0 pl-4 space-y-2 text-[0.86rem]">
+                    {item.bullets.map((b) => (
+                      <li key={b}>{b}</li>
+                    ))}
+                  </ul>
                 ),
               })
             }
-            className="group text-left p-4 rounded-[2px] border border-stone-200 hover:border-stone-800 bg-[#f7f2e8] hover:bg-white hover:-translate-y-0.5 transition-all cursor-pointer flex items-start justify-between gap-3"
+            className="group w-full text-left p-5 rounded-[2px] border border-stone-200 hover:border-stone-800 bg-[#f7f2e8] hover:bg-white hover:-translate-y-0.5 transition-all cursor-pointer flex items-center justify-between gap-4"
           >
             <div>
-              <div className="font-mono text-[10px] text-emerald-700 font-semibold tabular-nums">
-                {item.period}
+              <div className="font-mono text-[10.5px] text-emerald-700 font-semibold tabular-nums">
+                {item.period} · {item.location}
               </div>
-              <div className="mt-1 font-display text-lg text-stone-950 leading-snug">
-                {item.role}
+              <div className="mt-1 font-display text-2xl text-stone-950 leading-snug">
+                {item.role}{' '}
+                <span className="text-stone-500 font-normal">
+                  @ {item.company}
+                </span>
               </div>
-              <div className="text-xs text-stone-600">{item.company}</div>
+              <div className="mt-1 font-mono text-[10.5px] text-stone-500">
+                {item.scope}
+              </div>
             </div>
-            <Plus className="w-4 h-4 text-stone-400 group-hover:text-stone-900 group-hover:rotate-90 transition-all shrink-0 mt-1" />
+            <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[2px] bg-white border border-stone-300 font-mono text-[10px] text-stone-700 shrink-0">
+              <span>DETAILS</span>
+              <Plus className="w-3 h-3 group-hover:rotate-90 transition-transform" />
+            </span>
           </button>
         ))}
       </div>
@@ -686,26 +703,30 @@ export function JourneyZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
           <ArrowDown className="w-3.5 h-3.5" />
           <span>HOME</span>
         </button>
-        <span className="text-stone-400">6 ROLES · UK, US &amp; GLOBAL</span>
+        <span className="text-stone-400">OAKLAND, CA · NOTTINGHAM &amp; LONDON, UK</span>
       </div>
     </div>
   );
-}
+});
 
 /* =============================================================================
-   ZONE 05 — INTERACTIVE SYSTEMS LAB (SOUTH 0, +900) — CLEAN WORKBENCH
+   ZONE 05 — INTERACTIVE SYSTEMS LAB (SOUTH 0, +900)
    ============================================================================= */
 const LAB_TABS: { id: ProjectId; label: string }[] = [
   { id: 'eon-next', label: 'E.ON Next BI / SQL' },
-  { id: 'sudd-studio', label: 'Sudd Studio Live Menu' },
-  { id: 'property-radar', label: 'Property Radar Schema' },
+  { id: 'jumia-bis', label: 'Jumia WEKA Sentiment' },
+  { id: 'omni-tool', label: 'Omni Tool (WASM)' },
+  { id: 'property-radar', label: 'Property Radar ERD' },
 ];
 
-export function LabZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
+export const LabZoneCard = memo(function LabZoneCard({
+  onNavigate,
+  onOpenSticky,
+}: ZoneCommonProps) {
   const [activeLab, setActiveLab] = useState<ProjectId>('eon-next');
 
   return (
-    <div className="paper-sheet w-[940px] p-12 rotate-[-0.35deg] select-text">
+    <div className="paper-sheet w-[940px] p-11 rotate-[-0.35deg] select-text">
       <span
         aria-hidden="true"
         className="washi-tape pointer-events-none absolute -top-3.5 left-16 w-28 h-6 rotate-1 z-20"
@@ -722,24 +743,26 @@ export function LabZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
         </span>
         <StickyTrigger
           tone="sky"
-          label="View Full Tech Stack"
+          label="All 4 Skill Pillars"
           onClick={() =>
             onOpenSticky({
               id: 'lab-stack',
               tone: 'sky',
-              tag: 'Capabilities Matrix',
-              title: 'Tools I ship with daily',
+              tag: 'Core Skills Matrix',
+              title: 'Full CV Toolkit',
               content: (
                 <div className="space-y-3">
                   {SKILL_GROUPS.map((g) => (
                     <div
                       key={g.id}
-                      className="pb-2.5 border-b border-black/10 last:border-0"
+                      className="pb-2 border-b border-black/10 last:border-0"
                     >
                       <div className="font-mono text-[10px] uppercase font-bold">
                         {g.label}
                       </div>
-                      <p className="mt-1 text-sm m-0">{g.items.join(' · ')}</p>
+                      <p className="mt-0.5 text-xs m-0">
+                        {g.items.join(' · ')}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -749,8 +772,8 @@ export function LabZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
         />
       </div>
 
-      <div className="mt-6 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {LAB_TABS.map((tab) => {
             const active = activeLab === tab.id;
             return (
@@ -761,7 +784,7 @@ export function LabZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
                   soundEngine.playClick();
                   setActiveLab(tab.id);
                 }}
-                className="px-3.5 py-1.5 rounded-[2px] border font-mono text-[11px] transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-[2px] border font-mono text-[10.5px] transition-colors cursor-pointer"
                 style={{
                   borderColor: active ? '#151c26' : 'var(--color-rule)',
                   backgroundColor: active ? '#151c26' : '#ffffff',
@@ -773,16 +796,13 @@ export function LabZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
             );
           })}
         </div>
-        <span className="font-hand text-base text-purple-700">
-          interactive live demos ↓
-        </span>
       </div>
 
-      <div className="mt-5 h-[315px]">
+      <div className="mt-4 h-[310px]">
         <ProjectVisualFrame projectId={activeLab} />
       </div>
 
-      <div className="mt-6 pt-4 border-t border-stone-200 flex items-center justify-between">
+      <div className="mt-5 pt-4 border-t border-stone-200 flex items-center justify-between">
         <button
           type="button"
           onClick={() => onNavigate('home')}
@@ -802,12 +822,14 @@ export function LabZoneCard({ onNavigate, onOpenSticky }: ZoneCommonProps) {
       </div>
     </div>
   );
-}
+});
 
 /* =============================================================================
-   ZONE 06 — CONTACT (SOUTH-EAST +1320, +900) — TYPEWRITER SPOTLIGHT DISPATCH
+   ZONE 06 — CONTACT (SOUTH-EAST +1320, +900)
    ============================================================================= */
-export function ContactZoneCard({ onNavigate }: ZoneCommonProps) {
+export const ContactZoneCard = memo(function ContactZoneCard({
+  onNavigate,
+}: ZoneCommonProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -832,7 +854,6 @@ export function ContactZoneCard({ onNavigate }: ZoneCommonProps) {
         className="washi-tape pointer-events-none absolute -top-3.5 right-20 w-28 h-6 rotate-2 z-20"
       />
 
-      {/* Embossed Crimson Wax Seal */}
       <div
         aria-hidden="true"
         className="wax-seal pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 w-14 h-14 rounded-full border border-red-300/25 flex items-center justify-center font-monument font-bold text-sm text-amber-100 rotate-12 z-30"
@@ -844,18 +865,19 @@ export function ContactZoneCard({ onNavigate }: ZoneCommonProps) {
         <span className="font-semibold text-stone-900 uppercase">
           06 // CONTACT
         </span>
-        <span className="text-emerald-700 font-medium">REPLY &lt; 24H</span>
+        <span className="text-emerald-700 font-medium">OAKLAND, CA · PT</span>
       </div>
 
       <div className="grid grid-cols-12 gap-9 mt-8 items-center">
-        <div className="col-span-5 space-y-6">
+        <div className="col-span-5 space-y-5">
           <div>
             <h2 className="font-display text-4xl text-stone-950 leading-[1.06]">
               Let&rsquo;s work together.
             </h2>
             <p className="mt-3 text-sm text-stone-600 leading-relaxed">
-              Hiring for Data, BI, or Full-Stack roles—or building a product
-              with <strong>Sudd Studio</strong>?
+              Seeking <strong>BI, Data &amp; Systems Analyst</strong>{' '}
+              internships (MBA MIS, Aug 2027) or high-impact product builds via{' '}
+              <strong>Sudd Studio</strong>.
             </p>
           </div>
 
@@ -877,6 +899,15 @@ export function ContactZoneCard({ onNavigate }: ZoneCommonProps) {
                 </>
               )}
             </button>
+
+            <a
+              href={`tel:${PROFILE.phone.replace(/[^0-9+]/g, '')}`}
+              className="w-full py-2 px-3 rounded-[2px] bg-white border border-stone-300 hover:bg-stone-50 text-stone-800 flex items-center justify-center gap-2 text-[11px]"
+            >
+              <Phone className="w-3 h-3 text-stone-500" />
+              <span>{PROFILE.phone}</span>
+            </a>
+
             <div className="grid grid-cols-2 gap-2">
               <a
                 href={PROFILE.linkedin}
@@ -898,7 +929,6 @@ export function ContactZoneCard({ onNavigate }: ZoneCommonProps) {
           </div>
         </div>
 
-        {/* Dimmed-Spotlight Mechanical Typewriter Dispatch */}
         <div className="col-span-7">
           <TypewriterDispatch compact />
         </div>
@@ -919,4 +949,4 @@ export function ContactZoneCard({ onNavigate }: ZoneCommonProps) {
       </div>
     </div>
   );
-}
+});

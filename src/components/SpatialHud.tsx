@@ -1,4 +1,5 @@
-import { motion } from 'motion/react';
+import { memo } from 'react';
+import { motion, useTransform, type MotionValue } from 'motion/react';
 import {
   Command,
   Maximize2,
@@ -8,6 +9,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import {
+  WORLD_BOUNDS,
   ZONE_LIST,
   ZONES,
   worldToRadarPercent,
@@ -17,7 +19,8 @@ import {
 interface SpatialHudProps {
   activeZone: ZoneId;
   isOverview: boolean;
-  cameraReadout: { x: number; y: number };
+  camX: MotionValue<number>;
+  camY: MotionValue<number>;
   soundEnabled: boolean;
   onToggleSound: () => void;
   onNavigate: (zone: ZoneId) => void;
@@ -26,10 +29,16 @@ interface SpatialHudProps {
   onOpenCommand: () => void;
 }
 
-export function SpatialHud({
+/**
+ * Zero-re-render Studio HUD:
+ * The Radar Mini-Map reticle binds directly to `camX` and `camY` MotionValues
+ * via `useTransform`, so panning across the desk triggers ZERO React re-renders!
+ */
+export const SpatialHud = memo(function SpatialHud({
   activeZone,
   isOverview,
-  cameraReadout,
+  camX,
+  camY,
   soundEnabled,
   onToggleSound,
   onNavigate,
@@ -38,7 +47,18 @@ export function SpatialHud({
   onOpenCommand,
 }: SpatialHudProps) {
   const activeConfig = ZONES[activeZone];
-  const reticle = worldToRadarPercent(cameraReadout.x, cameraReadout.y);
+
+  const reticleLeft = useTransform(camX, (x) => {
+    const pct =
+      ((x - WORLD_BOUNDS.minX) / (WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX)) * 100;
+    return `${Math.max(8, Math.min(92, pct))}%`;
+  });
+
+  const reticleTop = useTransform(camY, (y) => {
+    const pct =
+      ((y - WORLD_BOUNDS.minY) / (WORLD_BOUNDS.maxY - WORLD_BOUNDS.minY)) * 100;
+    return `${Math.max(10, Math.min(90, pct))}%`;
+  });
 
   return (
     <>
@@ -47,7 +67,7 @@ export function SpatialHud({
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="pointer-events-auto flex items-center gap-2.5 bg-[#120b07]/85 hover:bg-[#1d120c]/95 backdrop-blur-md px-4 py-2 rounded-full border border-amber-200/15 shadow-2xl cursor-pointer transition-colors"
+          className="pointer-events-auto flex items-center gap-2.5 bg-[#120b07f2] hover:bg-[#1d120c] px-4 py-2 rounded-full border border-amber-200/15 shadow-xl cursor-pointer transition-colors"
         >
           <span className="relative inline-flex h-2 w-2 shrink-0">
             <span className="signal-dot-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
@@ -59,7 +79,7 @@ export function SpatialHud({
         </button>
 
         {/* Minimal Active Zone Pill */}
-        <div className="pointer-events-auto hidden lg:flex items-center gap-3 bg-[#120b07]/80 backdrop-blur-md px-4 py-2 rounded-full border border-amber-200/12 shadow-xl font-mono text-[11px]">
+        <div className="pointer-events-auto hidden lg:flex items-center gap-3 bg-[#120b07f0] px-4 py-2 rounded-full border border-amber-200/12 shadow-xl font-mono text-[11px]">
           <span className="text-amber-200 font-semibold tracking-wider">
             {isOverview ? 'OVERVIEW // ALL 6 ZONES' : activeConfig.hudTitle}
           </span>
@@ -72,7 +92,7 @@ export function SpatialHud({
             onClick={onToggleSound}
             aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
             title={soundEnabled ? 'Studio sound ON' : 'Studio sound MUTED'}
-            className="w-8 h-8 rounded-full bg-[#1a110b]/90 hover:bg-[#2a1b12] text-amber-200 border border-amber-200/20 flex items-center justify-center cursor-pointer shadow-xl transition-colors"
+            className="w-8 h-8 rounded-full bg-[#1a110bf2] hover:bg-[#2a1b12] text-amber-200 border border-amber-200/20 flex items-center justify-center cursor-pointer shadow-xl transition-colors"
           >
             {soundEnabled ? (
               <Volume2 className="w-3.5 h-3.5" />
@@ -85,7 +105,7 @@ export function SpatialHud({
             type="button"
             onClick={onToggleOverview}
             title="Toggle aerial overview zoom (Shortcut: O)"
-            className="px-3 py-2 rounded-full bg-[#1a110b]/90 hover:bg-[#2a1b12] text-amber-100 border border-amber-200/20 font-mono text-[11px] flex items-center gap-1.5 cursor-pointer shadow-xl transition-colors"
+            className="px-3 py-2 rounded-full bg-[#1a110bf2] hover:bg-[#2a1b12] text-amber-100 border border-amber-200/20 font-mono text-[11px] flex items-center gap-1.5 cursor-pointer shadow-xl transition-colors"
           >
             {isOverview ? (
               <>
@@ -104,7 +124,7 @@ export function SpatialHud({
             type="button"
             onClick={onSwitchToScroll}
             title="Switch to classic vertical scroll view"
-            className="px-3 py-2 rounded-full bg-[#1a110b]/90 hover:bg-[#2a1b12] text-stone-200 border border-white/15 font-mono text-[11px] flex items-center gap-1.5 cursor-pointer shadow-xl transition-colors"
+            className="px-3 py-2 rounded-full bg-[#1a110bf2] hover:bg-[#2a1b12] text-stone-200 border border-white/15 font-mono text-[11px] flex items-center gap-1.5 cursor-pointer shadow-xl transition-colors"
           >
             <ScrollText className="w-3.5 h-3.5 text-blue-300" />
             <span className="hidden md:inline">SCROLL</span>
@@ -114,7 +134,7 @@ export function SpatialHud({
             type="button"
             onClick={onOpenCommand}
             aria-label="Open command menu (Cmd+K)"
-            className="px-2.5 py-2 rounded-full bg-[#1a110b]/90 hover:bg-[#2a1b12] text-stone-300 border border-white/15 font-mono text-[11px] flex items-center gap-1 cursor-pointer shadow-xl transition-colors"
+            className="px-2.5 py-2 rounded-full bg-[#1a110bf2] hover:bg-[#2a1b12] text-stone-300 border border-white/15 font-mono text-[11px] flex items-center gap-1 cursor-pointer shadow-xl transition-colors"
           >
             <Command className="w-3 h-3" />
             <span>K</span>
@@ -124,7 +144,7 @@ export function SpatialHud({
 
       {/* BOTTOM-LEFT COMPACT RADAR MINI-MAP */}
       <aside className="fixed bottom-6 left-6 z-50 hidden xl:block pointer-events-auto">
-        <div className="bg-[#120b07]/88 backdrop-blur-xl border border-amber-200/15 p-2.5 rounded-xl shadow-2xl w-44 font-mono">
+        <div className="bg-[#120b07f2] border border-amber-200/15 p-2.5 rounded-xl shadow-2xl w-44 font-mono">
           <div className="flex items-center justify-between pb-1.5 border-b border-white/10 text-[9px] text-stone-400">
             <span className="tracking-widest uppercase font-semibold text-amber-200/90">
               DESK MAP
@@ -158,9 +178,11 @@ export function SpatialHud({
 
             <motion.div
               aria-hidden="true"
+              style={{
+                left: reticleLeft,
+                top: reticleTop,
+              }}
               animate={{
-                left: `${reticle.left}%`,
-                top: `${reticle.top}%`,
                 width: isOverview ? '84%' : '26%',
                 height: isOverview ? '82%' : '28%',
               }}
@@ -176,7 +198,7 @@ export function SpatialHud({
         aria-label="Spatial desk navigation"
         className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-auto max-w-[95vw]"
       >
-        <div className="bg-[#120b07]/92 backdrop-blur-xl border border-amber-200/20 p-1.5 rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.85)] flex items-center gap-1 overflow-x-auto">
+        <div className="bg-[#120b07f5] border border-amber-200/20 p-1.5 rounded-full shadow-[0_20px_50px_rgba(0,0,0,0.85)] flex items-center gap-1 overflow-x-auto">
           {ZONE_LIST.map((zone) => {
             const isCurrent = activeZone === zone.id && !isOverview;
             return (
@@ -206,4 +228,4 @@ export function SpatialHud({
       </nav>
     </>
   );
-}
+});

@@ -1,32 +1,34 @@
-# Emmanuel Ayobola Oladele
+# Emmanuel Ayobola Oladele (Emmanuel A. Oladele)
 
-> Data Analyst, Business Intelligence Engineer & Full-Stack Web Engineer based in Oakland, California.
-> "I turn messy business data into systems people can actually use."
+> Business Intelligence | Data & Systems Analyst | MBA Candidate (MIS) — Oakland, California.
+> "I turn complex operational data into systems businesses can actually use."
 
 - **Canonical Portfolio:** https://emmayobola.web.app/
 - **Alternate Names:** Emmanuel A. Oladele, Emmanuel Oladele, Oladele Emmanuel Ayobola
 - **Email:** emmayobola@gmail.com
-- **LinkedIn:** https://www.linkedin.com/in/oladele-emmanuel-ayobola-9b91621b4
+- **LinkedIn:** https://www.linkedin.com/in/emmanuel-a-oladele/
 - **GitHub:** https://github.com/O-Emmanuel-Ayobola
-- **Location:** Oakland, California, USA (Open to Hybrid & Remote Data, BI & Full-Stack Engineering roles)
+- **Location:** Oakland, California, USA (Seeking BI, Data & Systems Analyst internship with intent to return to full-time MBA program)
 
-## Credentials & Education
-- **MSc Management Information Systems (Candidate, Expected 2027)** — Lincoln University, Oakland, CA
-- **BSc (First Class Honours)** — Middlesex University
-- **AWS Certified Cloud Practitioner** — Amazon Web Services
+## Education & Certifications
+- **MBA, Management Information Systems** — Lincoln University, Oakland, CA (Expected August 2027)
+- **BSc (Hons) IT & Business Information Systems** — Middlesex University, London (Class of 2022, First-Class Honours)
+- **AWS Certified Cloud Practitioner** — Amazon (Jun 2024)
+- **Advanced Diploma in Software Engineering** — Aptech Computer Education (2021)
 
-## Verified Impact & Featured Case Studies
-1. **E.ON Next Energy Ltd. (Data Analyst, Dec 2022 – Sep 2024):**
-   - Tools: SQL, Python (Pandas), SAP BI / Business Objects, Tableau, Advanced Excel.
-   - Impact: Uncovered customer consumption trends supporting efficiency initiatives associated with a **10% reduction in customer energy bills**; built targeted debt-resolution segmentation models contributing to a **15% increase in debt recovery**; supported an enterprise CRM migration with strict data reconciliation parity.
-2. **Sudd Studio — Catering & Order Management Platform (Founder & Lead Web Developer, Jan 2023 – Present):**
-   - Tools: Next.js, React, TypeScript, Tailwind CSS, Firebase Firestore.
-   - Impact: Full-lifecycle product design and engineering of a mobile-first real-time catering booking and live-menu engine synchronizing kitchen inventory and customer orders instantaneously.
-3. **Property Radar (Full-Stack Developer & UX Designer, 2024):**
-   - Tools: Python, SQL, React, Figma.
-   - Impact: User-researched, normalized relational SQL real-estate platform uniting property listings, unit availability, lease lifecycles, and tenant tracking.
+## Professional Experience
+1. **Digital Operations & Technical Lead — Sudd Studio (Oakland / Remote, Jan 2024 – Present):** Client discovery, systems architecture, conversion data audits, Firebase/GCP real-time schema & REST API design, Agile governance.
+2. **Data Analyst — E.ON Next Energy Ltd. (Nottingham, UK, Sep 2022 – Sep 2024):** SQL/Python/Excel transaction & billing analysis, interactive Tableau & SAP BI executive dashboards, large-scale CRM migration reconciliation across thousands of customer accounts, debt pipeline optimization.
+3. **Visual Designer (Apprenticeship) — Gradprentice (London, UK, May 2022 – Sep 2022):** Figma/Miro prototypes, qualitative user research, usability testing, Agile developer handoffs.
 
-## Core Technical Stack
-- **Data & Business Intelligence:** SQL, Python (Pandas), Tableau, SAP BI / Business Objects, Advanced Excel
-- **Full-Stack Web Engineering:** Next.js, React, TypeScript, Tailwind CSS, Figma / UX Systems
-- **Cloud & Systems:** AWS (Certified Cloud Practitioner), Firebase Firestore, Relational Database Modeling, Enterprise CRM Migrations, Git
+## Featured Projects
+- **E.ON Next BI & CRM Migration:** Enterprise SQL, Python, Tableau, SAP BI & CRM reconciliation.
+- **Enterprise BIS & User Sentiment Analysis (Jumia Case Study):** WEKA text mining & sentiment classification on unstructured reviews → Tableau executive dashboards.
+- **Client-Side Productivity & Web-Utility Platform (Omni Tool):** 25+ browser-based data transformation, formatting & encryption utilities powered by WebAssembly.
+- **Real Estate Management Solution & Property Radar:** Normalized 3NF ERD relational architecture, UCD research, BPMN flows & UAT validation.
+
+## Core Skills
+- **Data Analytics & BI:** SQL, Python (Pandas, NumPy), Tableau, SAP BI / Business Objects, Advanced Excel (VBA, Power Query, Pivot Tables), WEKA, ETL Pipelines
+- **Business & Systems Analysis:** Requirements Gathering, Agile/Scrum, BPMN, Systems Architecture, Functional Specs, CRM Data Migration & Auditing, Gap Analysis, UCD
+- **Software & Web Architecture:** Relational DB Design, REST APIs, JavaScript, TypeScript, React, Next.js, Tailwind CSS, GCP, Firebase, Git/GitHub
+- **Tools & Frameworks:** Figma, Miro, SDLC, UAT, Jira/Scrum

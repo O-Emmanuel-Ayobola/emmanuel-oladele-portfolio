@@ -8,7 +8,6 @@ import {
 } from 'react';
 import {
   motion,
-  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useSpring,
@@ -45,6 +44,12 @@ interface SpatialDeskProps {
   onClearRequestedZone: () => void;
 }
 
+/**
+ * Zero-Jank 4-Plane Parallax Dark Walnut Spatial Desk:
+ * - ZERO React state updates during camera panning, dragging, or wheel movement
+ * - Viewport-sized tiled walnut backdrop (modulo-wrapped 160px grid = tiny GPU footprint)
+ * - GPU-only spotlight transform (zero CPU gradient repaints)
+ */
 export function SpatialDesk({
   introDone,
   soundEnabled,
@@ -63,30 +68,24 @@ export function SpatialDesk({
   const [activeZone, setActiveZone] = useState<ZoneId>('home');
   const [isOverview, setIsOverview] = useState(false);
   const [isDraggingDesk, setIsDraggingDesk] = useState(false);
-  const [cameraReadout, setCameraReadout] = useState({ x: 0, y: 0 });
   const [activeSticky, setActiveSticky] = useState<StickyPopupData | null>(null);
 
   const rawCamX = useMotionValue(0);
   const rawCamY = useMotionValue(0);
-  const rawZoom = useMotionValue(1.15);
-
+  const rawZoom = useMotionValue(1.12);
   const mouseNX = useMotionValue(0);
   const mouseNY = useMotionValue(0);
-  const lampX = useMotionValue(50);
-  const lampY = useMotionValue(45);
 
-  const springConfig = { stiffness: 105, damping: 24, mass: 0.92 };
+  const springConfig = { stiffness: 120, damping: 26, mass: 0.85 };
   const camX = useSpring(rawCamX, springConfig);
   const camY = useSpring(rawCamY, springConfig);
-  const zoom = useSpring(rawZoom, { stiffness: 95, damping: 24, mass: 0.95 });
-  const swayX = useSpring(mouseNX, { stiffness: 80, damping: 22 });
-  const swayY = useSpring(mouseNY, { stiffness: 80, damping: 22 });
-  const smoothLampX = useSpring(lampX, { stiffness: 65, damping: 24 });
-  const smoothLampY = useSpring(lampY, { stiffness: 65, damping: 24 });
+  const zoom = useSpring(rawZoom, { stiffness: 105, damping: 25, mass: 0.9 });
+  const swayX = useSpring(mouseNX, { stiffness: 70, damping: 24 });
+  const swayY = useSpring(mouseNY, { stiffness: 70, damping: 24 });
 
   const getFocusScale = useCallback(
     (w = viewport.w, h = viewport.h) =>
-      Math.min(1, (w - 96) / 1080, (h - 170) / 700),
+      Math.min(1, (w - 96) / 1060, (h - 165) / 690),
     [viewport.h, viewport.w]
   );
 
@@ -128,19 +127,6 @@ export function SpatialDesk({
     viewport.h,
     viewport.w,
   ]);
-
-  useEffect(() => {
-    const unsubX = camX.on('change', (x) =>
-      setCameraReadout((prev) => ({ ...prev, x }))
-    );
-    const unsubY = camY.on('change', (y) =>
-      setCameraReadout((prev) => ({ ...prev, y }))
-    );
-    return () => {
-      unsubX();
-      unsubY();
-    };
-  }, [camX, camY]);
 
   const navigateToZone = useCallback(
     (zoneId: ZoneId) => {
@@ -247,51 +233,70 @@ export function SpatialDesk({
   };
 
   const handlePointerMove = (e: ReactPointerEvent<HTMLElement>) => {
-    const nx = e.clientX / Math.max(1, viewport.w) - 0.5;
-    const ny = e.clientY / Math.max(1, viewport.h) - 0.5;
     if (!prefersReduced) {
-      mouseNX.set(nx);
-      mouseNY.set(ny);
-      lampX.set((e.clientX / Math.max(1, viewport.w)) * 100);
-      lampY.set((e.clientY / Math.max(1, viewport.h)) * 100);
+      mouseNX.set(e.clientX / Math.max(1, viewport.w) - 0.5);
+      mouseNY.set(e.clientY / Math.max(1, viewport.h) - 0.5);
     }
 
     if (dragOriginRef.current) {
       const z = Math.max(0.25, zoom.get());
       const dx = (e.clientX - dragOriginRef.current.px) / z;
       const dy = (e.clientY - dragOriginRef.current.py) / z;
-      const nextX = Math.max(
-        WORLD_BOUNDS.minX,
-        Math.min(WORLD_BOUNDS.maxX, dragOriginRef.current.cx - dx)
+      rawCamX.set(
+        Math.max(
+          WORLD_BOUNDS.minX,
+          Math.min(WORLD_BOUNDS.maxX, dragOriginRef.current.cx - dx)
+        )
       );
-      const nextY = Math.max(
-        WORLD_BOUNDS.minY,
-        Math.min(WORLD_BOUNDS.maxY, dragOriginRef.current.cy - dy)
+      rawCamY.set(
+        Math.max(
+          WORLD_BOUNDS.minY,
+          Math.min(WORLD_BOUNDS.maxY, dragOriginRef.current.cy - dy)
+        )
       );
-      rawCamX.set(nextX);
-      rawCamY.set(nextY);
     }
   };
 
   const handlePointerUp = () => {
-    setIsDraggingDesk(false);
+    if (isDraggingDesk) setIsDraggingDesk(false);
     dragOriginRef.current = null;
   };
 
   const handleWheel = (e: ReactWheelEvent<HTMLElement>) => {
     if (e.ctrlKey || e.metaKey || activeSticky) return;
     const z = Math.max(0.25, zoom.get());
-    const nextX = Math.max(
-      WORLD_BOUNDS.minX,
-      Math.min(WORLD_BOUNDS.maxX, rawCamX.get() + (e.deltaX * 1.15) / z)
+    rawCamX.set(
+      Math.max(
+        WORLD_BOUNDS.minX,
+        Math.min(WORLD_BOUNDS.maxX, rawCamX.get() + (e.deltaX * 1.1) / z)
+      )
     );
-    const nextY = Math.max(
-      WORLD_BOUNDS.minY,
-      Math.min(WORLD_BOUNDS.maxY, rawCamY.get() + (e.deltaY * 1.15) / z)
+    rawCamY.set(
+      Math.max(
+        WORLD_BOUNDS.minY,
+        Math.min(WORLD_BOUNDS.maxY, rawCamY.get() + (e.deltaY * 1.1) / z)
+      )
     );
-    rawCamX.set(nextX);
-    rawCamY.set(nextY);
   };
+
+  // Plane 0 (0.72x): Lightweight modulo-wrapped walnut grid (uses <4MB GPU instead of 137MB!)
+  const plane0Transform = useTransform(
+    [camX, camY, swayX, swayY],
+    ([cx, cy, sx, sy]: number[]) => {
+      const mx = ((-cx * 0.45) % 160) + (prefersReduced ? 0 : -sx * 10);
+      const my = ((-cy * 0.45) % 160) + (prefersReduced ? 0 : -sy * 10);
+      return `translate3d(${mx}px, ${my}px, 0px)`;
+    }
+  );
+
+  // GPU-only overhead spotlight shift (zero CPU gradient repaints)
+  const spotlightTransform = useTransform(
+    [swayX, swayY],
+    ([sx, sy]: number[]) =>
+      prefersReduced
+        ? 'translate3d(0px, 0px, 0px)'
+        : `translate3d(${sx * 140}px, ${sy * 110}px, 0px)`
+  );
 
   const buildPlaneTransform = (depth: number, swayStrength: number) =>
     useTransform(
@@ -305,16 +310,13 @@ export function SpatialDesk({
       }
     );
 
-  const plane0Transform = buildPlaneTransform(0.72, 10);
-  const plane1Transform = buildPlaneTransform(0.91, 18);
-  const plane2Transform = buildPlaneTransform(1.0, 24);
-  const plane3Transform = buildPlaneTransform(1.11, 36);
-
-  const lampBackground = useMotionTemplate`radial-gradient(circle 760px at ${smoothLampX}% ${smoothLampY}%, rgba(255, 226, 178, 0.13) 0%, rgba(168, 110, 56, 0.04) 38%, rgba(8, 5, 3, 0.72) 100%)`;
+  const plane1Transform = buildPlaneTransform(0.91, 14);
+  const plane2Transform = buildPlaneTransform(1.0, 20);
+  const plane3Transform = buildPlaneTransform(1.11, 30);
 
   return (
     <div
-      className={`fixed inset-0 overflow-hidden bg-[#0d0805] tactile-grain ${
+      className={`fixed inset-0 overflow-hidden bg-[#120b07] ${
         isDraggingDesk ? 'cursor-grabbing select-none' : 'cursor-grab'
       }`}
       onPointerDown={handlePointerDown}
@@ -323,21 +325,12 @@ export function SpatialDesk({
       onPointerLeave={handlePointerUp}
       onWheel={handleWheel}
     >
-      {/* PLANE 0 (0.72x): DEEP DARK WALNUT & CARVED GRID */}
+      {/* PLANE 0 (0.45x–0.72x): LIGHTWEIGHT TILED DARK WALNUT + CARVED GRID */}
       <motion.div
         aria-hidden="true"
         style={{ transform: plane0Transform, willChange: 'transform' }}
-        className="pointer-events-none absolute top-0 left-0 origin-top-left"
-      >
-        <div
-          className="walnut-surface walnut-carved-grid relative"
-          style={{
-            width: '6600px',
-            height: '5200px',
-            transform: 'translate(-50%, -50%)',
-          }}
-        />
-      </motion.div>
+        className="pointer-events-none fixed -inset-[180px] walnut-surface walnut-carved-grid"
+      />
 
       {/* PLANE 1 (0.91x): DESK PROPS & STACKED PAPER UNDERLAYS */}
       <motion.div
@@ -372,10 +365,6 @@ export function SpatialDesk({
           <span>25</span>
           <span>30 CM</span>
         </div>
-        <div
-          className="absolute w-28 h-28 rounded-full border-2 border-amber-900/45 opacity-50 blur-[0.5px]"
-          style={{ left: '-760px', top: '340px' }}
-        />
 
         {ZONE_LIST.map((zone) => (
           <div
@@ -392,7 +381,7 @@ export function SpatialDesk({
         ))}
       </motion.div>
 
-      {/* PLANE 2 (1.00x): CALM, DECLUTTERED COTTON-PAPER DOSSIERS */}
+      {/* PLANE 2 (1.00x): MAIN COTTON-PAPER DOSSIERS */}
       <motion.div
         style={{ transform: plane2Transform, willChange: 'transform' }}
         className="absolute top-0 left-0 origin-top-left z-10"
@@ -482,7 +471,7 @@ export function SpatialDesk({
         </div>
       </motion.div>
 
-      {/* PLANE 3 (1.11x): ONE SIGNATURE DRAGGABLE GUIDE NOTE (ZERO CLUTTER!) */}
+      {/* PLANE 3 (1.11x): SINGLE SIGNATURE DRAGGABLE GUIDE NOTE */}
       <motion.div
         style={{ transform: plane3Transform, willChange: 'transform' }}
         className="pointer-events-none absolute top-0 left-0 origin-top-left z-20"
@@ -509,18 +498,32 @@ export function SpatialDesk({
         </div>
       </motion.div>
 
-      {/* DYNAMIC OVERHEAD DESK LAMP SPOTLIGHT */}
+      {/* STATIC VIGNETTE + GPU-TRANSFORMED STUDIO LAMP SPOTLIGHT */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-30"
+        style={{
+          background:
+            'radial-gradient(ellipse 85% 80% at 50% 50%, transparent 45%, rgba(6, 3, 1, 0.72) 100%)',
+        }}
+      />
       <motion.div
         aria-hidden="true"
-        style={{ background: lampBackground }}
-        className="pointer-events-none fixed inset-0 z-30"
+        style={{
+          transform: spotlightTransform,
+          willChange: 'transform',
+          background:
+            'radial-gradient(circle 480px at 50% 48%, rgba(255, 226, 178, 0.11) 0%, transparent 72%)',
+        }}
+        className="pointer-events-none fixed -inset-32 z-30"
       />
 
-      {/* STUDIO HUD */}
+      {/* ZERO-RE-RENDER STUDIO HUD */}
       <SpatialHud
         activeZone={activeZone}
         isOverview={isOverview}
-        cameraReadout={cameraReadout}
+        camX={camX}
+        camY={camY}
         soundEnabled={soundEnabled}
         onToggleSound={onToggleSound}
         onNavigate={navigateToZone}

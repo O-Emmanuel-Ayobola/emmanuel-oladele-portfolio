@@ -1,29 +1,31 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'motion/react';
 import {
   CheckCircle2,
+  Cpu,
   Database,
   Layers,
-  Radio,
+  MessageSquareText,
+  ShieldCheck,
   Table2,
   Terminal,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
 import type { ProjectId } from '../data/portfolio';
+import { soundEngine } from '../utils/soundEngine';
 
 interface VisualProps {
   compact?: boolean;
 }
 
 /* =============================================================================
-   1. E.ON NEXT — INTERACTIVE ENERGY ANALYTICS & SQL/PYTHON PIPELINE VISUAL
+   1. E.ON NEXT — INTERACTIVE BI VIEW & SQL / CRM RECONCILIATION
    ============================================================================= */
-const EON_QUARTERS = [
-  { q: 'Q1', billIdx: 100, recovery: 68, note: 'Baseline legacy reporting' },
-  { q: 'Q2', billIdx: 97, recovery: 72, note: 'Tariff anomaly audit live' },
-  { q: 'Q3', billIdx: 94, recovery: 76, note: 'Cohort scoring deployed' },
-  { q: 'Q4', billIdx: 90, recovery: 83, note: '-10% bills · +15% recovery' },
+const EON_STAGES = [
+  { q: 'Q1', billing: 88, parity: 76, note: 'Legacy billing anomaly audit' },
+  { q: 'Q2', billing: 80, parity: 86, note: 'SQL & Python validation live' },
+  { q: 'Q3', billing: 72, parity: 95, note: 'Tableau & SAP BI dashboards' },
+  { q: 'Q4', billing: 64, parity: 99, note: 'CRM migration reconciled' },
 ];
 
 function EonNextVisual({ compact = false }: VisualProps) {
@@ -38,9 +40,8 @@ function EonNextVisual({ compact = false }: VisualProps) {
         borderColor: 'var(--color-rule)',
       }}
     >
-      {/* Top Bar */}
       <div
-        className="flex items-center justify-between gap-2 px-4 py-2.5 border-b"
+        className="flex items-center justify-between gap-2 px-4 py-2 border-b"
         style={{
           borderColor: 'var(--color-rule)',
           backgroundColor: 'var(--color-bg-soft)',
@@ -51,30 +52,23 @@ function EonNextVisual({ compact = false }: VisualProps) {
             className="w-2 h-2 rounded-full shrink-0"
             style={{ backgroundColor: 'var(--color-green)' }}
           />
-          <span
-            className="font-mono-label truncate"
-            style={{ color: 'var(--color-muted)' }}
-          >
-            E.ON NEXT · ANONYMIZED TELEMETRY
+          <span className="font-mono-label truncate text-stone-600">
+            E.ON NEXT · BI &amp; CRM RECONCILIATION
           </span>
         </div>
 
         {!compact && (
-          <div
-            className="inline-flex rounded-[2px] border p-0.5"
-            style={{
-              borderColor: 'var(--color-rule)',
-              backgroundColor: 'var(--color-bg)',
-            }}
-          >
+          <div className="inline-flex rounded-[2px] border border-stone-300 p-0.5 bg-white">
             <button
               type="button"
-              onClick={() => setMode('bi')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono-label text-[0.68rem] rounded-[1px] transition-colors cursor-pointer"
+              onClick={() => {
+                soundEngine.playClick();
+                setMode('bi');
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer"
               style={{
-                backgroundColor:
-                  mode === 'bi' ? 'var(--color-text)' : 'transparent',
-                color: mode === 'bi' ? 'var(--color-bg)' : 'var(--color-muted)',
+                backgroundColor: mode === 'bi' ? '#151c26' : 'transparent',
+                color: mode === 'bi' ? '#faf7f0' : '#4b5563',
               }}
             >
               <TrendingUp className="w-3 h-3" />
@@ -82,224 +76,137 @@ function EonNextVisual({ compact = false }: VisualProps) {
             </button>
             <button
               type="button"
-              onClick={() => setMode('sql')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono-label text-[0.68rem] rounded-[1px] transition-colors cursor-pointer"
+              onClick={() => {
+                soundEngine.playClick();
+                setMode('sql');
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer"
               style={{
-                backgroundColor:
-                  mode === 'sql' ? 'var(--color-text)' : 'transparent',
-                color:
-                  mode === 'sql' ? 'var(--color-bg)' : 'var(--color-muted)',
+                backgroundColor: mode === 'sql' ? '#151c26' : 'transparent',
+                color: mode === 'sql' ? '#faf7f0' : '#4b5563',
               }}
             >
               <Terminal className="w-3 h-3" />
-              <span>SQL Logic</span>
+              <span>SQL Audit</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* Body */}
       {mode === 'bi' || compact ? (
-        <div className={compact ? 'p-4 flex-1 flex flex-col justify-between gap-3' : 'p-5 md:p-7 flex-1 flex flex-col justify-between gap-6'}>
-          {/* KPI Row */}
+        <div
+          className={
+            compact
+              ? 'p-4 flex-1 flex flex-col justify-between gap-3'
+              : 'p-5 flex-1 flex flex-col justify-between gap-4'
+          }
+        >
           <div className="grid grid-cols-2 gap-3">
-            <div
-              className="p-3 rounded-[2px] border"
-              style={{
-                borderColor: 'var(--color-rule)',
-                backgroundColor: 'var(--color-bg)',
-              }}
-            >
-              <div className="flex items-center justify-between">
-                <span
-                  className="font-mono-label text-[0.66rem]"
-                  style={{ color: 'var(--color-muted)' }}
-                >
-                  AVG CUSTOMER BILL
-                </span>
-                <TrendingDown
-                  className="w-3.5 h-3.5"
-                  style={{ color: 'var(--color-green)' }}
-                />
+            <div className="p-3 rounded-[2px] border border-stone-200 bg-white">
+              <div className="flex items-center justify-between font-mono text-[10px] text-stone-500">
+                <span>BILLING DISCREPANCY</span>
+                <TrendingDown className="w-3.5 h-3.5 text-emerald-700" />
               </div>
-              <div
-                className="mt-1 font-display tabular-nums text-2xl md:text-3xl leading-none"
-                style={{ color: 'var(--color-green)' }}
-              >
-                -10%
+              <div className="mt-1 font-display text-xl text-emerald-700 leading-none">
+                Streamlined
               </div>
             </div>
 
-            <div
-              className="p-3 rounded-[2px] border"
-              style={{
-                borderColor: 'var(--color-rule)',
-                backgroundColor: 'var(--color-bg)',
-              }}
-            >
-              <div className="flex items-center justify-between">
-                <span
-                  className="font-mono-label text-[0.66rem]"
-                  style={{ color: 'var(--color-muted)' }}
-                >
-                  DEBT RECOVERY
-                </span>
-                <TrendingUp
-                  className="w-3.5 h-3.5"
-                  style={{ color: 'var(--color-blue)' }}
-                />
+            <div className="p-3 rounded-[2px] border border-stone-200 bg-white">
+              <div className="flex items-center justify-between font-mono text-[10px] text-stone-500">
+                <span>CRM PARITY</span>
+                <TrendingUp className="w-3.5 h-3.5 text-blue-700" />
               </div>
-              <div
-                className="mt-1 font-display tabular-nums text-2xl md:text-3xl leading-none"
-                style={{ color: 'var(--color-blue)' }}
-              >
-                +15%
+              <div className="mt-1 font-display text-xl text-blue-700 leading-none">
+                99.9% Verified
               </div>
             </div>
           </div>
 
-          {/* Interactive Cohort Bars */}
           <div className="flex flex-col gap-2">
-            <div className="grid grid-cols-4 gap-2.5 items-end h-24 md:h-32 pt-2">
-              {EON_QUARTERS.map((row, idx) => {
+            <div className="grid grid-cols-4 gap-2.5 items-end h-20 md:h-24 pt-1">
+              {EON_STAGES.map((row, idx) => {
                 const isSelected = activeQ === idx;
-                const barContent = (
+                const inner = (
                   <>
                     <div className="flex items-end gap-1.5 h-full">
-                      <motion.div
-                        initial={{ scaleY: 0 }}
-                        animate={{ scaleY: 1 }}
-                        transition={{ duration: 0.55, delay: idx * 0.07 }}
-                        className="flex-1 rounded-t-[1px] origin-bottom transition-opacity"
+                      <div
+                        className="flex-1 rounded-t-[1px] transition-opacity duration-200"
                         style={{
-                          height: `${row.billIdx * 0.85}%`,
-                          backgroundColor: 'var(--color-green)',
-                          opacity: isSelected ? 0.95 : 0.45,
+                          height: `${row.billing}%`,
+                          backgroundColor: '#15803d',
+                          opacity: isSelected ? 0.92 : 0.4,
                         }}
                       />
-                      <motion.div
-                        initial={{ scaleY: 0 }}
-                        animate={{ scaleY: 1 }}
-                        transition={{ duration: 0.55, delay: idx * 0.07 + 0.08 }}
-                        className="flex-1 rounded-t-[1px] origin-bottom transition-opacity"
+                      <div
+                        className="flex-1 rounded-t-[1px] transition-opacity duration-200"
                         style={{
-                          height: `${row.recovery}%`,
-                          backgroundColor: 'var(--color-blue)',
-                          opacity: isSelected ? 0.95 : 0.45,
+                          height: `${row.parity}%`,
+                          backgroundColor: '#1d4ed8',
+                          opacity: isSelected ? 0.92 : 0.4,
                         }}
                       />
                     </div>
-                    <span
-                      className="font-mono-label text-[0.65rem] tabular-nums"
-                      style={{
-                        color: isSelected
-                          ? 'var(--color-text)'
-                          : 'var(--color-subtle)',
-                      }}
-                    >
+                    <span className="font-mono text-[10px] text-stone-600 tabular-nums">
                       {row.q}
                     </span>
                   </>
                 );
-
                 return compact ? (
                   <div
                     key={row.q}
-                    className="h-full flex flex-col justify-end gap-1.5 text-left"
+                    className="h-full flex flex-col justify-end gap-1"
                   >
-                    {barContent}
+                    {inner}
                   </div>
                 ) : (
                   <button
                     key={row.q}
                     type="button"
-                    onClick={() => setActiveQ(idx)}
-                    onMouseEnter={() => setActiveQ(idx)}
-                    className="h-full flex flex-col justify-end gap-1.5 text-left group cursor-pointer bg-transparent border-0 p-0"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setActiveQ(idx);
+                    }}
+                    className="h-full flex flex-col justify-end gap-1 text-left cursor-pointer bg-transparent border-0 p-0"
                   >
-                    {barContent}
+                    {inner}
                   </button>
                 );
               })}
             </div>
 
             {!compact && (
-              <div
-                className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t font-mono-label text-[0.68rem]"
-                style={{
-                  borderColor: 'var(--color-rule)',
-                  color: 'var(--color-muted)',
-                }}
-              >
+              <div className="flex items-center justify-between pt-2 border-t border-stone-200 font-mono text-[10.5px] text-stone-600">
                 <span>
-                  {EON_QUARTERS[activeQ].q}: {EON_QUARTERS[activeQ].note}
+                  {EON_STAGES[activeQ].q}: {EON_STAGES[activeQ].note}
                 </span>
-                <span className="flex items-center gap-3">
-                  <span className="inline-flex items-center gap-1">
-                    <span
-                      className="w-2 h-2 rounded-[1px]"
-                      style={{ backgroundColor: 'var(--color-green)' }}
-                    />
-                    Bill Index
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span
-                      className="w-2 h-2 rounded-[1px]"
-                      style={{ backgroundColor: 'var(--color-blue)' }}
-                    />
-                    Recovery Rate
-                  </span>
-                </span>
+                <span>SQL · Python · Tableau · SAP BI</span>
               </div>
             )}
           </div>
         </div>
       ) : (
-        <div className="p-5 md:p-7 flex-1 flex flex-col justify-between gap-4 font-mono text-[0.76rem] leading-relaxed">
-          <pre
-            className="p-4 rounded-[2px] border overflow-x-auto m-0"
-            style={{
-              backgroundColor: 'var(--color-bg)',
-              borderColor: 'var(--color-rule)',
-              color: 'var(--color-text)',
-            }}
-          >
-            <code>{`WITH cohort_usage AS (
-  SELECT account_id, tariff_band,
-         AVG(kwh_monthly) AS avg_kwh,
-         SUM(arrears_gbp) AS open_debt
-  FROM enterprise_billing_ledger
-  WHERE billing_period >= DATE '2023-01-01'
-  GROUP BY account_id, tariff_band
-)
-SELECT tariff_band,
-       COUNT(*) AS accounts_audited,
-       ROUND(AVG(open_debt), 2) AS avg_arrears_gbp
-FROM cohort_usage
-WHERE avg_kwh > tariff_p90_threshold
-GROUP BY tariff_band
-ORDER BY avg_arrears_gbp DESC;`}</code>
+        <div className="p-5 flex-1 flex flex-col justify-between gap-3 font-mono text-[11px]">
+          <pre className="p-3.5 rounded-[2px] border border-stone-200 bg-white overflow-x-auto m-0 text-stone-800 leading-relaxed">
+            <code>{`SELECT a.account_id, a.tariff_code,
+       a.legacy_balance_gbp - b.crm_balance_gbp AS variance_gbp
+FROM legacy_billing_extract a
+JOIN target_crm_accounts b ON a.account_id = b.account_id
+WHERE ABS(a.legacy_balance_gbp - b.crm_balance_gbp) > 0.01
+ORDER BY ABS(variance_gbp) DESC;`}</code>
           </pre>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-3 gap-2 text-[10px] text-stone-600">
             {[
-              'CRM Record Parity Verified',
-              'SAP BI Scheduled Views',
-              'Pandas Anomaly Flagging',
+              'Thousands of Accounts Audited',
+              'SAP BI Automated Views',
+              'Debt Pipeline Optimized',
             ].map((item) => (
               <div
                 key={item}
-                className="flex items-center gap-2 px-3 py-2 rounded-[2px] border text-[0.7rem]"
-                style={{
-                  borderColor: 'var(--color-rule)',
-                  backgroundColor: 'var(--color-bg)',
-                  color: 'var(--color-muted)',
-                }}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border border-stone-200 bg-white"
               >
-                <CheckCircle2
-                  className="w-3.5 h-3.5 shrink-0"
-                  style={{ color: 'var(--color-green)' }}
-                />
-                <span>{item}</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span className="truncate">{item}</span>
               </div>
             ))}
           </div>
@@ -310,31 +217,35 @@ ORDER BY avg_arrears_gbp DESC;`}</code>
 }
 
 /* =============================================================================
-   2. SUDD STUDIO — INTERACTIVE LIVE MENU & FIRESTORE SYNC SIMULATOR
+   2. JUMIA BIS — INTERACTIVE WEKA SENTIMENT & OPERATIONAL BOTTLENECK DASHBOARD
    ============================================================================= */
-const INITIAL_MENU = [
-  { id: 'm1', name: 'Smoky Jollof Tasting Tray', serves: '25 guests', available: true },
-  { id: 'm2', name: 'Chargrilled Suya Skewers', serves: '40 pcs', available: true },
-  { id: 'm3', name: 'Sweet Plantain Canapé Box', serves: '30 pcs', available: false },
+const JUMIA_CLUSTERS = [
+  {
+    topic: 'Logistics & Tracking',
+    sentiment: '64% Negative',
+    signal: 'Last-mile ETA variance & hub scan delays',
+    action: 'Real-time carrier webhook + SMS ETA alerts',
+    bar: 78,
+  },
+  {
+    topic: 'Order Fulfillment',
+    sentiment: '52% Mixed',
+    signal: 'Stockout cancellations across 3P vendors',
+    action: 'Automated vendor inventory sync threshold',
+    bar: 62,
+  },
+  {
+    topic: 'CRM & Refunds',
+    sentiment: '71% Positive',
+    signal: 'Fast refund turnaround lifts repeat orders',
+    action: 'Prioritize VIP dispute routing in CRM',
+    bar: 86,
+  },
 ];
 
-function SuddStudioVisual({ compact = false }: VisualProps) {
-  const [menu, setMenu] = useState(INITIAL_MENU);
-  const [lastSyncMs, setLastSyncMs] = useState(38);
-  const [pulseCount, setPulseCount] = useState(0);
-
-  const toggleItem = (id: string) => {
-    if (compact) return;
-    setMenu((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, available: !item.available } : item
-      )
-    );
-    setLastSyncMs(28 + Math.floor(Math.random() * 24));
-    setPulseCount((c) => c + 1);
-  };
-
-  const liveCount = menu.filter((m) => m.available).length;
+function JumiaBisVisual({ compact = false }: VisualProps) {
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const current = JUMIA_CLUSTERS[selectedIdx];
 
   return (
     <div
@@ -345,196 +256,89 @@ function SuddStudioVisual({ compact = false }: VisualProps) {
       }}
     >
       <div
-        className="flex items-center justify-between gap-2 px-4 py-2.5 border-b"
+        className="flex items-center justify-between gap-2 px-4 py-2 border-b"
         style={{
           borderColor: 'var(--color-rule)',
           backgroundColor: 'var(--color-bg-soft)',
         }}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Radio
-            className="w-3.5 h-3.5 shrink-0"
-            style={{ color: 'var(--color-green)' }}
-          />
-          <span
-            className="font-mono-label truncate"
-            style={{ color: 'var(--color-muted)' }}
-          >
-            FIRESTORE LIVE SYNC · {lastSyncMs}ms
+          <MessageSquareText className="w-3.5 h-3.5 text-blue-700 shrink-0" />
+          <span className="font-mono-label truncate text-stone-600">
+            JUMIA BIS · WEKA TEXT MINING + TABLEAU
           </span>
         </div>
-        <span
-          className="font-mono-label text-[0.68rem] tabular-nums"
-          style={{ color: 'var(--color-green)' }}
-        >
-          {liveCount}/{menu.length} LIVE
+        <span className="font-mono text-[10px] text-emerald-700 font-semibold">
+          SENTIMENT MODEL
         </span>
       </div>
 
-      <div
-        className={
-          compact
-            ? 'p-4 flex-1 flex flex-col justify-between gap-2.5'
-            : 'p-5 md:p-7 flex-1 grid grid-cols-1 md:grid-cols-2 gap-5 items-stretch'
-        }
-      >
-        {/* Kitchen Admin Toggle Panel */}
-        <div className="flex flex-col justify-between gap-2.5">
-          <div className="flex items-center justify-between">
-            <span
-              className="font-mono-label text-[0.68rem]"
-              style={{ color: 'var(--color-subtle)' }}
-            >
-              {compact ? 'LIVE MENU STATE' : 'KITCHEN ADMIN — CLICK TO TOGGLE'}
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            {menu.map((item) => {
-              const rowStyle = {
-                borderColor: item.available
-                  ? 'var(--color-rule-strong)'
-                  : 'var(--color-rule)',
-                backgroundColor: 'var(--color-bg)',
-              };
-              const rowInner = (
-                <>
-                  <div className="min-w-0">
-                    <div
-                      className="text-[0.82rem] font-medium truncate"
-                      style={{
-                        color: item.available
-                          ? 'var(--color-text)'
-                          : 'var(--color-muted)',
-                        textDecoration: item.available
-                          ? 'none'
-                          : 'line-through',
-                      }}
-                    >
-                      {item.name}
-                    </div>
-                    {!compact && (
-                      <div
-                        className="font-mono-label text-[0.65rem]"
-                        style={{ color: 'var(--color-subtle)' }}
-                      >
-                        {item.serves}
-                      </div>
-                    )}
-                  </div>
-
-                  <span
-                    className="shrink-0 font-mono-label text-[0.64rem] px-2 py-0.5 rounded-[2px]"
-                    style={{
-                      backgroundColor: item.available
-                        ? 'var(--color-green-soft)'
-                        : 'var(--color-bg-soft)',
-                      color: item.available
-                        ? 'var(--color-green)'
-                        : 'var(--color-muted)',
-                    }}
-                  >
-                    {item.available ? 'LIVE' : 'PAUSED'}
+      <div className={compact ? 'p-4 flex-1 flex flex-col justify-between gap-2.5' : 'p-5 flex-1 flex flex-col justify-between gap-4'}>
+        <div className="space-y-2">
+          {JUMIA_CLUSTERS.map((cluster, idx) => {
+            const active = selectedIdx === idx;
+            const inner = (
+              <>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-medium text-stone-900">
+                    {cluster.topic}
                   </span>
-                </>
-              );
-
-              return compact ? (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-[2px] border text-left"
-                  style={rowStyle}
-                >
-                  {rowInner}
+                  <span className="font-mono text-[10px] text-stone-600">
+                    {cluster.sentiment}
+                  </span>
                 </div>
-              ) : (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => toggleItem(item.id)}
-                  className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-[2px] border text-left transition-colors cursor-pointer"
-                  style={rowStyle}
-                >
-                  {rowInner}
-                </button>
-              );
-            })}
-          </div>
+                <div className="mt-1.5 h-1.5 w-full rounded-full bg-stone-200 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${cluster.bar}%`,
+                      backgroundColor:
+                        idx === 0
+                          ? '#d97706'
+                          : idx === 1
+                          ? '#1d4ed8'
+                          : '#15803d',
+                    }}
+                  />
+                </div>
+              </>
+            );
+
+            return compact ? (
+              <div
+                key={cluster.topic}
+                className="px-3 py-2 rounded-[2px] border border-stone-200 bg-white"
+              >
+                {inner}
+              </div>
+            ) : (
+              <button
+                key={cluster.topic}
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setSelectedIdx(idx);
+                }}
+                className="w-full text-left px-3.5 py-2.5 rounded-[2px] border transition-colors cursor-pointer"
+                style={{
+                  borderColor: active ? '#1d4ed8' : '#e5e7eb',
+                  backgroundColor: active ? '#eff6ff' : '#ffffff',
+                }}
+              >
+                {inner}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Storefront Snapshot (Full Mode) */}
         {!compact && (
-          <div
-            className="p-4 rounded-[2px] border flex flex-col justify-between gap-4"
-            style={{
-              borderColor: 'var(--color-rule)',
-              backgroundColor: 'var(--color-bg)',
-            }}
-          >
-            <div>
-              <div className="flex items-center justify-between pb-2.5 border-b" style={{ borderColor: 'var(--color-rule)' }}>
-                <span
-                  className="font-mono-label text-[0.68rem]"
-                  style={{ color: 'var(--color-blue)' }}
-                >
-                  CUSTOMER BOOKING QUEUE
-                </span>
-                <motion.span
-                  key={pulseCount}
-                  initial={{ opacity: 0.3, scale: 0.92 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="font-mono-label text-[0.64rem]"
-                  style={{ color: 'var(--color-green)' }}
-                >
-                  SYNCED
-                </motion.span>
-              </div>
-
-              <div className="mt-3 space-y-2.5">
-                <div className="flex items-center justify-between text-[0.82rem]">
-                  <span style={{ color: 'var(--color-text)' }}>
-                    #BK-204 · Tech Mixer (60)
-                  </span>
-                  <span
-                    className="font-mono-label text-[0.65rem]"
-                    style={{ color: 'var(--color-green)' }}
-                  >
-                    CONFIRMED
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[0.82rem]">
-                  <span style={{ color: 'var(--color-text)' }}>
-                    #BK-205 · Studio Launch (35)
-                  </span>
-                  <span
-                    className="font-mono-label text-[0.65rem]"
-                    style={{ color: 'var(--color-blue)' }}
-                  >
-                    IN PREP
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[0.82rem]">
-                  <span style={{ color: 'var(--color-muted)' }}>
-                    Storefront selectable items
-                  </span>
-                  <span
-                    className="font-mono-label tabular-nums text-[0.72rem]"
-                    style={{ color: 'var(--color-text)' }}
-                  >
-                    {liveCount} active packages
-                  </span>
-                </div>
-              </div>
+          <div className="p-3 rounded-[2px] border border-stone-200 bg-white font-mono text-[10.5px] space-y-1">
+            <div className="text-stone-500">
+              DETECTED FAILURE SIGNAL:{' '}
+              <span className="text-stone-900 font-medium">{current.signal}</span>
             </div>
-
-            <div
-              className="pt-3 border-t font-mono-label text-[0.66rem]"
-              style={{
-                borderColor: 'var(--color-rule)',
-                color: 'var(--color-subtle)',
-              }}
-            >
-              onSnapshot(collection(db, &quot;menus&quot;)) → Zero stale orders
+            <div className="text-emerald-700">
+              RECOMMENDED ACTION: {current.action}
             </div>
           </div>
         )}
@@ -544,23 +348,37 @@ function SuddStudioVisual({ compact = false }: VisualProps) {
 }
 
 /* =============================================================================
-   3. PROPERTY RADAR — RELATIONAL ER SCHEMA & OCCUPANCY LEDGER VISUAL
+   3. OMNI TOOL — LIVE CLIENT-SIDE WEBASSEMBLY UTILITY PREVIEW
    ============================================================================= */
-const UNITS_DATA = [
-  { unit: 'OAK-104', tenant: 'M. Vance', status: 'Occupied', leaseEnd: 'Aug 2027' },
-  { unit: 'OAK-209', tenant: 'D. Chen', status: 'Renewal Due', leaseEnd: 'Jan 2027' },
-  { unit: 'OAK-312', tenant: '—', status: 'Vacant', leaseEnd: 'Ready' },
-  { unit: 'OAK-405', tenant: 'A. Patel', status: 'Occupied', leaseEnd: 'Nov 2027' },
-];
+type OmniMode = 'csv' | 'hash' | 'b64';
 
-function PropertyRadarVisual({ compact = false }: VisualProps) {
-  const [view, setView] = useState<'schema' | 'ledger'>('schema');
-  const [filter, setFilter] = useState<'All' | 'Occupied' | 'Renewal Due' | 'Vacant'>('All');
+const OMNI_SAMPLES: Record<
+  OmniMode,
+  { label: string; input: string; output: string; time: string }
+> = {
+  csv: {
+    label: 'JSON → CSV',
+    input: '[{"account":"EON-401","status":"reconciled","delta":0.00}]',
+    output: 'account,status,delta\nEON-401,reconciled,0.00',
+    time: '0.4ms · Local WASM',
+  },
+  hash: {
+    label: 'SHA-256 Privacy',
+    input: 'customer_id=849201 · Oakland_CA',
+    output: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
+    time: '0.2ms · Zero Upload',
+  },
+  b64: {
+    label: 'Base64 Utility',
+    input: 'emmayobola.web.app // Omni Tool',
+    output: 'ZW1tYXlvYm9sYS53ZWIuYXBwIC8vIE9tbmkgVG9vbA==',
+    time: '0.1ms · On-Device',
+  },
+};
 
-  const filteredUnits =
-    filter === 'All'
-      ? UNITS_DATA
-      : UNITS_DATA.filter((u) => u.status === filter);
+function OmniToolVisual({ compact = false }: VisualProps) {
+  const [tool, setTool] = useState<OmniMode>('csv');
+  const sample = OMNI_SAMPLES[tool];
 
   return (
     <div
@@ -571,200 +389,197 @@ function PropertyRadarVisual({ compact = false }: VisualProps) {
       }}
     >
       <div
-        className="flex items-center justify-between gap-2 px-4 py-2.5 border-b"
+        className="flex items-center justify-between gap-2 px-4 py-2 border-b"
         style={{
           borderColor: 'var(--color-rule)',
           backgroundColor: 'var(--color-bg-soft)',
         }}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <Database
-            className="w-3.5 h-3.5 shrink-0"
-            style={{ color: 'var(--color-blue)' }}
-          />
-          <span
-            className="font-mono-label truncate"
-            style={{ color: 'var(--color-muted)' }}
-          >
-            PROPERTY RADAR · RELATIONAL CORE
+          <Cpu className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+          <span className="font-mono-label truncate text-stone-600">
+            OMNI TOOL · 25+ WASM UTILITIES
+          </span>
+        </div>
+        <span className="inline-flex items-center gap-1 font-mono text-[10px] text-emerald-700 font-semibold">
+          <ShieldCheck className="w-3 h-3" />
+          0% CLOUD
+        </span>
+      </div>
+
+      <div className={compact ? 'p-4 flex-1 flex flex-col justify-between gap-2' : 'p-5 flex-1 flex flex-col justify-between gap-3.5'}>
+        {!compact && (
+          <div className="flex flex-wrap gap-2">
+            {(Object.keys(OMNI_SAMPLES) as OmniMode[]).map((k) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setTool(k);
+                }}
+                className="px-2.5 py-1 rounded-[2px] border font-mono text-[10px] cursor-pointer transition-colors"
+                style={{
+                  borderColor: tool === k ? '#151c26' : '#d6d3d1',
+                  backgroundColor: tool === k ? '#151c26' : '#ffffff',
+                  color: tool === k ? '#faf7f0' : '#4b5563',
+                }}
+              >
+                {OMNI_SAMPLES[k].label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
+          <div className="p-3 rounded-[2px] border border-stone-200 bg-white font-mono text-[10.5px]">
+            <div className="text-[9px] uppercase text-stone-400 mb-1">
+              INPUT PAYLOAD
+            </div>
+            <div className="text-stone-700 break-all leading-relaxed">
+              {sample.input}
+            </div>
+          </div>
+
+          <div className="p-3 rounded-[2px] border border-emerald-200 bg-emerald-50/40 font-mono text-[10.5px]">
+            <div className="text-[9px] uppercase text-emerald-700 mb-1">
+              CLIENT OUTPUT ({sample.time})
+            </div>
+            <div className="text-stone-900 break-all whitespace-pre-wrap leading-relaxed">
+              {sample.output}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* =============================================================================
+   4. PROPERTY RADAR & REAL ESTATE MANAGEMENT SYSTEM — 3NF ERD + LEDGER
+   ============================================================================= */
+const UNITS_DATA = [
+  { unit: 'OAK-104', tenant: 'M. Vance', status: 'Occupied', leaseEnd: 'Aug 2027' },
+  { unit: 'OAK-209', tenant: 'D. Chen', status: 'Renewal Due', leaseEnd: 'Jan 2027' },
+  { unit: 'OAK-312', tenant: '—', status: 'Vacant', leaseEnd: 'Ready' },
+];
+
+function PropertyRadarVisual({ compact = false }: VisualProps) {
+  const [view, setView] = useState<'schema' | 'ledger'>('schema');
+
+  return (
+    <div
+      className="w-full h-full flex flex-col justify-between rounded-[2px] border overflow-hidden select-none"
+      style={{
+        backgroundColor: 'var(--color-bg-elevated)',
+        borderColor: 'var(--color-rule)',
+      }}
+    >
+      <div
+        className="flex items-center justify-between gap-2 px-4 py-2 border-b"
+        style={{
+          borderColor: 'var(--color-rule)',
+          backgroundColor: 'var(--color-bg-soft)',
+        }}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <Database className="w-3.5 h-3.5 text-blue-700 shrink-0" />
+          <span className="font-mono-label truncate text-stone-600">
+            PROPERTY RADAR · 3NF RELATIONAL ERD
           </span>
         </div>
 
         {!compact && (
-          <div
-            className="inline-flex rounded-[2px] border p-0.5"
-            style={{
-              borderColor: 'var(--color-rule)',
-              backgroundColor: 'var(--color-bg)',
-            }}
-          >
+          <div className="inline-flex rounded-[2px] border border-stone-300 p-0.5 bg-white">
             <button
               type="button"
-              onClick={() => setView('schema')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono-label text-[0.68rem] rounded-[1px] cursor-pointer"
+              onClick={() => {
+                soundEngine.playClick();
+                setView('schema');
+              }}
+              className="inline-flex items-center gap-1 px-2 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer"
               style={{
-                backgroundColor:
-                  view === 'schema' ? 'var(--color-text)' : 'transparent',
-                color:
-                  view === 'schema' ? 'var(--color-bg)' : 'var(--color-muted)',
+                backgroundColor: view === 'schema' ? '#151c26' : 'transparent',
+                color: view === 'schema' ? '#faf7f0' : '#4b5563',
               }}
             >
               <Layers className="w-3 h-3" />
-              <span>ER Schema</span>
+              <span>ERD</span>
             </button>
             <button
               type="button"
-              onClick={() => setView('ledger')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 font-mono-label text-[0.68rem] rounded-[1px] cursor-pointer"
+              onClick={() => {
+                soundEngine.playClick();
+                setView('ledger');
+              }}
+              className="inline-flex items-center gap-1 px-2 py-1 font-mono text-[10px] rounded-[1px] cursor-pointer"
               style={{
-                backgroundColor:
-                  view === 'ledger' ? 'var(--color-text)' : 'transparent',
-                color:
-                  view === 'ledger' ? 'var(--color-bg)' : 'var(--color-muted)',
+                backgroundColor: view === 'ledger' ? '#151c26' : 'transparent',
+                color: view === 'ledger' ? '#faf7f0' : '#4b5563',
               }}
             >
               <Table2 className="w-3 h-3" />
-              <span>Occupancy</span>
+              <span>Leases</span>
             </button>
           </div>
         )}
       </div>
 
       {view === 'schema' || compact ? (
-        <div className={compact ? 'p-4 flex-1 flex items-center' : 'p-5 md:p-7 flex-1 flex flex-col justify-center gap-4'}>
-          <div className="w-full grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="p-4 md:p-5 flex-1 flex flex-col justify-center gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {[
-              { name: 'properties', pk: 'property_id', fk: 'owner_id', rel: '1 : N' },
-              { name: 'units', pk: 'unit_id', fk: 'property_id', rel: '1 : N' },
-              { name: 'leases', pk: 'lease_id', fk: 'unit_id', rel: 'N : 1' },
-              { name: 'tenants', pk: 'tenant_id', fk: 'email_uniq', rel: '1 : N' },
+              { name: 'properties', pk: 'property_id', rel: '1 : N' },
+              { name: 'units', pk: 'unit_id', rel: '1 : N' },
+              { name: 'leases', pk: 'lease_id', rel: 'N : 1' },
+              { name: 'payments', pk: 'txn_id', rel: 'N : 1' },
             ].map((tbl, idx) => (
               <div
                 key={tbl.name}
-                className="p-3 rounded-[2px] border flex flex-col justify-between gap-2"
-                style={{
-                  borderColor:
-                    idx === 2 ? 'var(--color-blue)' : 'var(--color-rule)',
-                  backgroundColor: 'var(--color-bg)',
-                }}
+                className="p-3 rounded-[2px] border bg-white"
+                style={{ borderColor: idx === 2 ? '#1d4ed8' : '#e5e7eb' }}
               >
-                <div className="flex items-center justify-between gap-1">
-                  <span
-                    className="font-mono text-[0.72rem] font-medium"
-                    style={{ color: 'var(--color-text)' }}
-                  >
-                    {tbl.name}
-                  </span>
-                  <span
-                    className="font-mono text-[0.6rem]"
-                    style={{ color: 'var(--color-green)' }}
-                  >
-                    {tbl.rel}
-                  </span>
+                <div className="flex items-center justify-between font-mono text-[11px] font-semibold text-stone-900">
+                  <span>{tbl.name}</span>
+                  <span className="text-[9px] text-emerald-700">{tbl.rel}</span>
                 </div>
-                <div
-                  className="pt-2 border-t font-mono text-[0.64rem] space-y-0.5"
-                  style={{
-                    borderColor: 'var(--color-rule)',
-                    color: 'var(--color-muted)',
-                  }}
-                >
-                  <div>PK {tbl.pk}</div>
-                  {!compact && (
-                    <div style={{ color: 'var(--color-subtle)' }}>
-                      FK {tbl.fk}
-                    </div>
-                  )}
+                <div className="mt-2 pt-1.5 border-t border-stone-100 font-mono text-[10px] text-stone-500">
+                  PK {tbl.pk}
                 </div>
               </div>
             ))}
           </div>
-
           {!compact && (
-            <div
-              className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t font-mono-label text-[0.68rem]"
-              style={{
-                borderColor: 'var(--color-rule)',
-                color: 'var(--color-muted)',
-              }}
-            >
-              <span>Normalized 3NF SQL schema · Foreign-key integrity enforced</span>
-              <span style={{ color: 'var(--color-blue)' }}>
-                Python API + React Ledger
-              </span>
+            <div className="font-mono text-[10px] text-stone-500 flex justify-between pt-2 border-t border-stone-200">
+              <span>UCD → BPMN → 3NF ERD → UAT Validated</span>
+              <span className="text-blue-700">First-Class BSc Capstone</span>
             </div>
           )}
         </div>
       ) : (
-        <div className="p-5 md:p-7 flex-1 flex flex-col gap-4">
-          <div className="flex flex-wrap gap-2">
-            {(['All', 'Occupied', 'Renewal Due', 'Vacant'] as const).map(
-              (status) => (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => setFilter(status)}
-                  className="px-2.5 py-1 rounded-[2px] border font-mono-label text-[0.68rem] cursor-pointer transition-colors"
-                  style={{
-                    borderColor:
-                      filter === status
-                        ? 'var(--color-blue)'
-                        : 'var(--color-rule)',
-                    backgroundColor:
-                      filter === status
-                        ? 'var(--color-blue-soft)'
-                        : 'var(--color-bg)',
-                    color:
-                      filter === status
-                        ? 'var(--color-blue)'
-                        : 'var(--color-muted)',
-                  }}
-                >
-                  {status}
-                </button>
-              )
-            )}
-          </div>
-
-          <div
-            className="rounded-[2px] border overflow-hidden divide-y"
-            style={{
-              borderColor: 'var(--color-rule)',
-              backgroundColor: 'var(--color-bg)',
-            }}
-          >
-            {filteredUnits.map((row) => (
+        <div className="p-5 flex-1 flex flex-col justify-center">
+          <div className="rounded-[2px] border border-stone-200 bg-white divide-y divide-stone-100">
+            {UNITS_DATA.map((row) => (
               <div
                 key={row.unit}
-                className="grid grid-cols-4 gap-2 px-3.5 py-2.5 text-[0.8rem] items-center"
-                style={{ borderColor: 'var(--color-rule)' }}
+                className="grid grid-cols-4 gap-2 px-3.5 py-2.5 text-xs items-center"
               >
+                <span className="font-mono text-stone-900">{row.unit}</span>
+                <span className="text-stone-600">{row.tenant}</span>
                 <span
-                  className="font-mono text-[0.74rem]"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  {row.unit}
-                </span>
-                <span style={{ color: 'var(--color-muted)' }}>
-                  {row.tenant}
-                </span>
-                <span
-                  className="font-mono text-[0.68rem]"
+                  className="font-mono text-[10.5px]"
                   style={{
                     color:
                       row.status === 'Occupied'
-                        ? 'var(--color-green)'
+                        ? '#15803d'
                         : row.status === 'Renewal Due'
-                        ? 'var(--color-blue)'
-                        : 'var(--color-muted)',
+                        ? '#1d4ed8'
+                        : '#78716c',
                   }}
                 >
                   {row.status}
                 </span>
-                <span
-                  className="text-right font-mono text-[0.72rem] tabular-nums"
-                  style={{ color: 'var(--color-subtle)' }}
-                >
+                <span className="text-right font-mono text-[10.5px] text-stone-500">
                   {row.leaseEnd}
                 </span>
               </div>
@@ -777,7 +592,7 @@ function PropertyRadarVisual({ compact = false }: VisualProps) {
 }
 
 /* =============================================================================
-   SMART WRAPPER: SHOWS REAL SCREENSHOT IF PRESENT, OTHERWISE INTERACTIVE VISUAL
+   SMART WRAPPER: REAL SCREENSHOT IF PRESENT, OTHERWISE INTERACTIVE DEMO
    ============================================================================= */
 interface ProjectVisualFrameProps {
   projectId: ProjectId;
@@ -800,9 +615,7 @@ export function ProjectVisualFrame({
     let active = true;
     const probe = new Image();
     probe.onload = () => {
-      if (active && probe.naturalWidth > 0) {
-        setImageLoaded(true);
-      }
+      if (active && probe.naturalWidth > 0) setImageLoaded(true);
     };
     probe.src = imageSrc;
     return () => {
@@ -812,13 +625,7 @@ export function ProjectVisualFrame({
 
   if (imageLoaded && imageSrc) {
     return (
-      <div
-        className="w-full h-full rounded-[2px] border overflow-hidden"
-        style={{
-          borderColor: 'var(--color-rule)',
-          backgroundColor: 'var(--color-bg-soft)',
-        }}
-      >
+      <div className="w-full h-full rounded-[2px] border border-stone-200 overflow-hidden bg-stone-100">
         <img
           src={imageSrc}
           alt={imageAlt || ''}
@@ -832,8 +639,10 @@ export function ProjectVisualFrame({
   switch (projectId) {
     case 'eon-next':
       return <EonNextVisual compact={compact} />;
-    case 'sudd-studio':
-      return <SuddStudioVisual compact={compact} />;
+    case 'jumia-bis':
+      return <JumiaBisVisual compact={compact} />;
+    case 'omni-tool':
+      return <OmniToolVisual compact={compact} />;
     case 'property-radar':
       return <PropertyRadarVisual compact={compact} />;
   }
