@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "gen-lang-client-0503674108"
+  },
+  "targets": {
+    "gen-lang-client-0503674108": {
+      "hosting": {
+        "portfolio": [
+          "emmayobola"
+        ]
+      }
+    }
+  }
+}

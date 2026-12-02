@@ -1,0 +1,32 @@
+# Emmanuel Ayobola Oladele
+
+> Data Analyst, Business Intelligence Engineer & Full-Stack Web Engineer based in Oakland, California.
+> "I turn messy business data into systems people can actually use."
+
+- **Canonical Portfolio:** https://emmayobola.web.app/
+- **Alternate Names:** Emmanuel A. Oladele, Emmanuel Oladele, Oladele Emmanuel Ayobola
+- **Email:** emmayobola@gmail.com
+- **LinkedIn:** https://www.linkedin.com/in/oladele-emmanuel-ayobola-9b91621b4
+- **GitHub:** https://github.com/O-Emmanuel-Ayobola
+- **Location:** Oakland, California, USA (Open to Hybrid & Remote Data, BI & Full-Stack Engineering roles)
+
+## Credentials & Education
+- **MSc Management Information Systems (Candidate, Expected 2027)** — Lincoln University, Oakland, CA
+- **BSc (First Class Honours)** — Middlesex University
+- **AWS Certified Cloud Practitioner** — Amazon Web Services
+
+## Verified Impact & Featured Case Studies
+1. **E.ON Next Energy Ltd. (Data Analyst, Dec 2022 – Sep 2024):**
+   - Tools: SQL, Python (Pandas), SAP BI / Business Objects, Tableau, Advanced Excel.
+   - Impact: Uncovered customer consumption trends supporting efficiency initiatives associated with a **10% reduction in customer energy bills**; built targeted debt-resolution segmentation models contributing to a **15% increase in debt recovery**; supported an enterprise CRM migration with strict data reconciliation parity.
+2. **Sudd Studio — Catering & Order Management Platform (Founder & Lead Web Developer, Jan 2023 – Present):**
+   - Tools: Next.js, React, TypeScript, Tailwind CSS, Firebase Firestore.
+   - Impact: Full-lifecycle product design and engineering of a mobile-first real-time catering booking and live-menu engine synchronizing kitchen inventory and customer orders instantaneously.
+3. **Property Radar (Full-Stack Developer & UX Designer, 2024):**
+   - Tools: Python, SQL, React, Figma.
+   - Impact: User-researched, normalized relational SQL real-estate platform uniting property listings, unit availability, lease lifecycles, and tenant tracking.
+
+## Core Technical Stack
+- **Data & Business Intelligence:** SQL, Python (Pandas), Tableau, SAP BI / Business Objects, Advanced Excel
+- **Full-Stack Web Engineering:** Next.js, React, TypeScript, Tailwind CSS, Figma / UX Systems
+- **Cloud & Systems:** AWS (Certified Cloud Practitioner), Firebase Firestore, Relational Database Modeling, Enterprise CRM Migrations, Git
